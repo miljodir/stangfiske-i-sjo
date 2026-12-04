@@ -43,6 +43,7 @@ Stangfiske i sjø er anbefalt som første steg mot en tjeneste for fritidsfisker
 - 03.12.2026: Hver fisk rapporteres for seg med obligatorisk vekt. Unntak: flere pukkellaks kan rapporteres samlet med samlet vekt.
 - 03.12.2026: Redskap er agntype (flue, organisk agn, sluk/wobbler) pluss «Annet», som dekker håndsnøre.
 - 03.12.2026: Oppdrett, bilde og kommentar er valgfrie felt. Dato er påkrevd.
+- 04.12.2026: Den offentlige oversikten har ingen visning per uke. Fangst vises bare totalt og per fylke. Områdefilteret (Norge, fylke, kommune) beholdes.
 - 03.12.2026: Løsningen spør ikke om nullfangst eller fisketid.
 - 03.12.2026: Fangst i 100-metersonen rapporteres som sjøfangst.
 - 03.12.2026: Kommunetall vises offentlig når kommunen har flere enn 4 rapporter. Ikke bekreftet av personvernombudet.
@@ -73,7 +74,7 @@ Stangfiske i sjø er anbefalt som første steg mot en tjeneste for fritidsfisker
    - Offentlig, uten innlogging.
    - Nøkkeltall øverst (vekt per art, samlet antall fisk, antall rapporter).
    - Filter: område (Norge, fylke, kommune), år, art, avlivet/gjenutsatt, antall eller vekt.
-   - Fangst per art fordelt på avlivet og gjenutsatt, per uke og per fylke eller kommune.
+   - Fangst per art fordelt på avlivet og gjenutsatt, totalt og per fylke. Ingen visning per uke (04.12.2026).
    - Nedlasting av utvalget.
 
 ### Forvaltning
@@ -88,7 +89,7 @@ Inspirasjon: innsynssiden i Fangstrapport for elvefiske (04-inspirasjon-fangstra
 
 **Forskjeller fra elv:**
 - Område er fylke og kystkommune, ikke vassdrag.
-- Stangfiske i sjø er åpent hele året, så tidsaksen må dekke hele året, ikke bare sesongen.
+- Stangfiske i sjø er åpent hele året, så årstallene må dekke hele kalenderåret, ikke bare en sesong.
 - Vekt registreres per fisk, så vektklassene for laks (under 3 kg, 3 til 6,9 kg, 7 kg og over) kan beregnes.
 - I tillegg kommer båt/land og redskap.
 

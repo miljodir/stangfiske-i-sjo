@@ -4,7 +4,20 @@ Stangfiske i sjø er et prosjekt for å utforske en digital løsning for stangfi
 
 ## Status
 
-Prosjektet er i en tidlig konseptfase. Implementering av en prototype er ikke startet, og rammeverk og øvrige løsninger er ikke avklart.
+Prosjektet er i en tidlig konseptfase. En første mobil-først klikkbar prototype ligger i [src/](src/). Den bruker kun syntetiske data, har ingen ekte innlogging eller backend, og sender ingenting til Miljødirektoratet. Rammeverk, byggeverktøy og øvrige løsninger er ikke avklart.
+
+Se [prototypebeskrivelsen](docs/prototype.md) for hva prototypen dekker og hvilke spørsmål som fortsatt er åpne.
+
+## Kjør prototypen
+
+Prototypen bygges med et lite Node-skript uten ekstra avhengigheter (krever Node 20 eller nyere):
+
+```bash
+npm ci
+node scripts/serve.mjs
+```
+
+Åpne <http://localhost:5173>. Serveren bygger på nytt ved endringer i `src/`. For bare å bygge til `dist/`: `node scripts/build.mjs`.
 
 Oppdagelsesdokumentasjonen ligger i [docs/discovery/](docs/discovery/). Den beskriver forslag og åpne spørsmål; den er ikke i seg selv en avklaring av faglige, arkitektoniske eller personvernmessige forhold.
 
