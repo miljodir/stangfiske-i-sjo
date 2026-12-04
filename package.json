@@ -1,0 +1,10 @@
+{
+  "name": "stangfiske-i-sjo",
+  "private": true,
+  "dependencies": {
+    "@miljodirektoratet/md-css": "^6.35.0",
+    "@miljodirektoratet/md-react": "^6.37.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  }
+}
