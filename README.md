@@ -8,6 +8,8 @@ Prosjektet er i en tidlig konseptfase. Implementering av en prototype er ikke st
 
 Oppdagelsesdokumentasjonen ligger i [docs/discovery/](docs/discovery/). Den beskriver forslag og åpne spørsmål; den er ikke i seg selv en avklaring av faglige, arkitektoniske eller personvernmessige forhold.
 
+Se [prosjektreferanser](docs/discovery/05-referanser.md) for designreferanser og tidligere prototyper.
+
 ## Pakker
 
 Prosjektet har et minimalt npm-oppsett med Miljødirektoratets offisielle React- og CSS-pakker, samt React og React DOM. Installer avhengighetene fra låsefilen med:
