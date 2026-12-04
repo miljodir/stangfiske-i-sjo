@@ -1,0 +1,1109 @@
+/* Prototype-spesifikk layout. Farger, avstander og typografi hentes fra md-css-tokens. */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--md-color-background-grey);
+  color: var(--md-color-text-primary);
+  font-family: var(--md-typography-family-body);
+  line-height: 1.5;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+/* Elvedesignet bruker overskrifter i regulær vekt (Sofia Pro). */
+.app h1,
+.app h2,
+.app h3 {
+  font-family: var(--md-typography-family-heading);
+  font-weight: var(--md-typography-weight-regular);
+  line-height: 1.2;
+}
+
+.app h1 {
+  font-size: var(--md-typography-size-32, 2rem);
+}
+
+.app h2 {
+  font-size: var(--md-typography-size-20, 1.25rem);
+}
+
+.app a,
+.link-button {
+  color: var(--md-color-primary-100);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.app {
+  min-height: 100vh;
+  max-width: 34rem;
+  margin: 0 auto;
+  background: var(--md-color-surface-white);
+  display: flex;
+  flex-direction: column;
+}
+
+.app__main {
+  flex: 1;
+}
+
+/* Prototype-merking og topplinje */
+
+.prototype-ribbon {
+  background: var(--md-color-surface-secondary-tinted, #fff4e0);
+  color: var(--md-color-text-primary);
+  font-size: 0.8125rem;
+  padding: var(--md-spacing-8) var(--md-spacing-16);
+  border-bottom: 1px solid var(--md-color-border-secondary);
+}
+
+.app-header {
+  background: var(--md-color-surface-primary);
+  color: var(--md-color-primary-100);
+}
+
+.app-header__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--md-spacing-12);
+  padding: var(--md-spacing-12) var(--md-spacing-16);
+}
+
+.app-header__brand {
+  display: flex;
+  align-items: center;
+  gap: var(--md-spacing-12);
+  min-width: 0;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  text-align: left;
+  color: inherit;
+  font: inherit;
+}
+
+/* Tekstbasert plassholder for logoen; offisiell logofil finnes ikke i komponentbiblioteket. */
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--md-spacing-8);
+  color: var(--md-color-primary-100);
+}
+
+.logo__mark {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  background: var(--md-color-primary-100);
+  color: var(--md-color-text-inverted);
+  font-family: var(--md-typography-family-heading);
+  font-size: 1.125rem;
+  line-height: 1;
+}
+
+.logo__text {
+  font-family: var(--md-typography-family-heading);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.app-header__divider {
+  align-self: stretch;
+  width: 1px;
+  background: var(--md-color-primary-100);
+  opacity: 0.5;
+}
+
+.app-header__title {
+  white-space: nowrap;
+  font-family: var(--md-typography-family-heading);
+  font-size: var(--md-typography-size-18);
+  line-height: 1.2;
+}
+
+.app-header__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--md-spacing-12);
+}
+
+.app-header__link {
+  white-space: nowrap;
+  font-size: var(--md-typography-size-14);
+}
+
+.app-header__profile {
+  display: none;
+  align-items: center;
+  gap: var(--md-spacing-4);
+  font-size: var(--md-typography-size-14);
+}
+
+.app-header__profile svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+@media (min-width: 40rem) {
+  .app-header__profile {
+    display: inline-flex;
+  }
+}
+
+/* Innlogget hovedmeny som pilleknapper (jf. NavBarButton i elvedesignet) */
+
+.main-nav {
+  display: flex;
+  gap: var(--md-spacing-8);
+  padding: 0 var(--md-spacing-16) var(--md-spacing-12);
+  overflow-x: auto;
+}
+
+.main-nav__pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--md-spacing-8);
+  min-height: 2.5rem;
+  padding: var(--md-spacing-4) var(--md-spacing-16);
+  border: 1px solid var(--md-color-primary-100);
+  border-radius: 999px;
+  background: var(--md-color-surface-white);
+  color: var(--md-color-primary-100);
+  font: inherit;
+  font-size: var(--md-typography-size-14);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.main-nav__pill svg {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+.main-nav__pill--active {
+  background: var(--md-color-primary-100);
+  color: var(--md-color-text-inverted);
+  font-weight: 600;
+}
+
+.main-nav__pill:focus-visible {
+  outline: 2px solid var(--md-color-primary-100);
+  outline-offset: 2px;
+}
+
+/* Skjermer og seksjoner */
+
+.screen {
+  display: flex;
+  flex-direction: column;
+  gap: var(--md-spacing-24);
+  padding: var(--md-spacing-24) var(--md-spacing-16) var(--md-spacing-40);
+}
+
+.screen-heading {
+  display: flex;
+  flex-direction: column;
+  gap: var(--md-spacing-8);
+}
+
+.screen-heading__intro,
+.step-intro {
+  color: var(--md-color-text-secondary);
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--md-spacing-16);
+}
+
+.section__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--md-spacing-12);
+  flex-wrap: wrap;
+}
+
+.section__actions {
+  display: flex;
+  justify-content: flex-start;
+}
+
+.caveat {
+  font-size: 0.8125rem;
+  color: var(--md-color-text-secondary);
+}
+
+.empty {
+  color: var(--md-color-text-secondary);
+}
+
+.link-button {
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  color: var(--md-color-primary-100);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+  text-align: left;
+}
+
+.stack-actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--md-spacing-8);
+}
+
+.stack-actions .md-button {
+  width: 100%;
+  justify-content: center;
+}
+
+/* Forside / helt – flate flater som i elvedesignet */
+
+.hero,
+.diary-hero {
+  margin: calc(-1 * var(--md-spacing-24)) calc(-1 * var(--md-spacing-16)) 0;
+  padding: var(--md-spacing-32) var(--md-spacing-16) var(--md-spacing-24);
+  display: flex;
+  flex-direction: column;
+  gap: var(--md-spacing-16);
+}
+
+.diary-hero {
+  background: var(--md-color-surface-primary);
+}
+
+/* Lys, avdempet sjøflate i stedet for kartet i elvedesignet. */
+.hero {
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='24' viewBox='0 0 160 24'%3E%3Cpath d='M0 12c20 0 20-8 40-8s20 8 40 8 20-8 40-8 20 8 40 8' fill='none' stroke='%23ffffff' stroke-opacity='.6' stroke-width='1.2'/%3E%3C/svg%3E") 0 30% / 160px 24px repeat-x,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='20' viewBox='0 0 120 20'%3E%3Cpath d='M0 10c15 0 15-6 30-6s15 6 30 6 15-6 30-6 15 6 30 6' fill='none' stroke='%23ffffff' stroke-opacity='.5' stroke-width='1.2'/%3E%3C/svg%3E") 30px 55% / 120px 20px repeat-x,
+    linear-gradient(180deg, var(--md-color-green-1) 0%, var(--md-color-green-2) 100%);
+}
+
+.hero__eyebrow {
+  font-size: var(--md-typography-size-14);
+  color: var(--md-color-primary-100);
+}
+
+.app .hero__title {
+  font-size: 2.25rem;
+  color: var(--md-color-text-primary);
+}
+
+.hero__cta,
+.diary-hero__cta {
+  align-self: flex-start;
+}
+
+.hero__info {
+  display: flex;
+  flex-direction: column;
+  gap: var(--md-spacing-8);
+  padding: var(--md-spacing-16);
+  background: rgba(204, 223, 222, 0.85); /* --md-color-green-2, halvgjennomsiktig */
+  font-size: var(--md-typography-size-14);
+}
+
+.app .hero__info h2 {
+  font-size: 1.125rem;
+}
+
+.routes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--md-spacing-12);
+}
+
+.routes__actions,
+.form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--md-spacing-8);
+}
+
+/* Brødsmuler */
+
+.breadcrumbs ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--md-spacing-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--md-typography-size-14);
+}
+
+.breadcrumbs li + li::before {
+  content: '/';
+  margin-right: var(--md-spacing-4);
+  color: var(--md-color-text-secondary);
+}
+
+/* Filtre: fire enkle nedtrekkslister, festet øverst ved rulling */
+
+.filters {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--md-spacing-8);
+  margin: 0 calc(-1 * var(--md-spacing-16));
+  padding: var(--md-spacing-8) var(--md-spacing-16);
+  background: var(--md-color-surface-white);
+  border-bottom: 1px solid var(--md-color-border-secondary);
+}
+
+.filters .md-select {
+  width: 100%;
+  min-width: 0;
+}
+
+.filters .filters__wide {
+  grid-column: 1 / -1;
+}
+
+/* Etikettene beholdes for skjermlesere, men vises ikke (som i elvedesignet). */
+.filters .md-select__label-wrapper {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.chip-group__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--md-spacing-8);
+}
+
+/* Nøkkeltall: flate fliser uten ramme eller avrunding */
+
+.key-figures {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--md-spacing-4);
+}
+
+.key-figure {
+  margin: 0;
+  padding: var(--md-spacing-12) var(--md-spacing-16);
+  background: var(--md-color-surface-secondary);
+}
+
+.key-figure dt {
+  font-size: var(--md-typography-size-14);
+  font-weight: 700;
+}
+
+.key-figure dd {
+  margin: 0;
+  font-family: var(--md-typography-family-heading);
+  font-size: 1.75rem;
+  line-height: 1.25;
+}
+
+.key-figure--accent {
+  background: var(--md-color-surface-primary);
+}
+
+.figure-tiles {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--md-spacing-4);
+}
+
+.figure-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--md-spacing-12) var(--md-spacing-16);
+  background: var(--md-color-surface-secondary);
+}
+
+.figure-tile--status {
+  grid-column: 1 / -1;
+  background: var(--md-color-surface-primary);
+}
+
+.figure-tile__label {
+  font-size: var(--md-typography-size-14);
+  font-weight: 700;
+}
+
+.figure-tile__value {
+  font-family: var(--md-typography-family-heading);
+  font-size: 1.75rem;
+  line-height: 1.2;
+}
+
+.figure-tile__sub {
+  font-size: var(--md-typography-size-14);
+}
+
+/* Diagramkort */
+
+.chart-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--md-spacing-16);
+  padding: var(--md-spacing-16);
+  border: 1px solid var(--md-color-border-secondary);
+}
+
+.chart-card__controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--md-spacing-8);
+}
+
+.chart-card__csv {
+  margin-left: auto;
+}
+
+.app .chart-card__title {
+  font-size: 1.125rem;
+}
+
+.segmented {
+  display: inline-flex;
+}
+
+.segmented__item {
+  min-height: 2.25rem;
+  padding: var(--md-spacing-4) var(--md-spacing-12);
+  border: 1px solid var(--md-color-border-primary);
+  background: var(--md-color-surface-white);
+  color: var(--md-color-text-primary);
+  font: inherit;
+  font-size: var(--md-typography-size-14);
+  cursor: pointer;
+}
+
+.segmented__item + .segmented__item {
+  margin-left: -1px;
+}
+
+.segmented__item:first-child {
+  border-radius: var(--md-radius-sm) 0 0 var(--md-radius-sm);
+}
+
+.segmented__item:last-child {
+  border-radius: 0 var(--md-radius-sm) var(--md-radius-sm) 0;
+}
+
+.segmented__item--active {
+  position: relative;
+  background: var(--md-color-green-8);
+  border-color: var(--md-color-green-8);
+  color: var(--md-color-text-inverted);
+}
+
+.segmented__item:focus-visible {
+  position: relative;
+  outline: 2px solid var(--md-color-primary-100);
+  outline-offset: 2px;
+}
+
+/* Stående, stablede stolper (Totalt). Farger fra md-css-tokenene; ukjente arter får grått. */
+.column-chart {
+  --axis-width: 4.5rem;
+  --kept: var(--md-color-grey-6);
+  --released: var(--md-color-grey-3);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.species-color--laks {
+  --kept: var(--md-color-green-10);
+  --released: var(--md-color-green-5);
+}
+
+.species-color--sjoaure {
+  --kept: var(--md-color-tertiary-yellow-dark);
+  --released: var(--md-color-tertiary-yellow-light);
+}
+
+.species-color--sjoroye {
+  --kept: var(--md-color-attention-error-6);
+  --released: var(--md-color-attention-error-2);
+}
+
+.species-color--pukkellaks {
+  --kept: var(--md-color-grey-6);
+  --released: var(--md-color-grey-3);
+}
+
+.column-chart__axis-label {
+  display: block;
+  margin-bottom: var(--md-spacing-24);
+}
+
+.column-chart__area {
+  position: relative;
+  height: 11rem;
+  margin-left: var(--axis-width);
+}
+
+.column-chart__gridline {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 1px solid var(--md-color-border-secondary);
+}
+
+.column-chart__tick {
+  position: absolute;
+  right: calc(100% + var(--md-spacing-8));
+  transform: translateY(-50%);
+  white-space: nowrap;
+}
+
+.column-chart__columns {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(var(--column-count), minmax(0, 1fr));
+}
+
+.column-chart__column {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  min-width: 0;
+}
+
+.column-chart__total {
+  position: absolute;
+  bottom: calc(100% + var(--md-spacing-4));
+  left: 50%;
+  transform: translateX(-50%);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.column-chart__stack {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: min(60%, 3rem);
+}
+
+.column-chart__segment {
+  flex-basis: 0;
+}
+
+.column-chart__segment--kept {
+  background: var(--kept);
+}
+
+.column-chart__segment--released {
+  background: var(--released);
+}
+
+.column-chart__table {
+  width: 100%;
+  margin-top: var(--md-spacing-8);
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.column-chart__table td:first-child,
+.column-chart__table tbody th {
+  width: var(--axis-width);
+  text-align: left;
+  font-weight: 400;
+}
+
+.column-chart__table thead th {
+  padding-bottom: var(--md-spacing-12);
+  font-weight: 400;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+
+.column-chart__table th,
+.column-chart__table td {
+  padding: var(--md-spacing-4) 0;
+  text-align: center;
+}
+
+.column-chart__legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--md-spacing-8) var(--md-spacing-16);
+  margin: var(--md-spacing-16) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.column-chart__legend-item::before {
+  content: '';
+  display: inline-block;
+  width: 0.75rem;
+  height: 0.75rem;
+  margin-right: var(--md-spacing-8);
+  vertical-align: -1px;
+}
+
+.column-chart__legend-item--kept::before {
+  background: var(--kept);
+}
+
+.column-chart__legend-item--released::before {
+  background: var(--released);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Tabeller */
+
+.data-table__wrap {
+  overflow-x: auto;
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.data-table th,
+.data-table td {
+  padding: var(--md-spacing-8);
+  border-bottom: 1px solid var(--md-color-border-secondary);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.data-table th:first-child {
+  text-align: left;
+  font-weight: 400;
+  padding-left: 0;
+}
+
+.data-table thead th {
+  font-weight: 700;
+  border-bottom-color: var(--md-color-border-primary);
+}
+
+.data-table .data-table__group {
+  border-left: 1px solid var(--md-color-green-8);
+  font-weight: 600;
+}
+
+.data-table__row--current th,
+.data-table__row--current td {
+  background: var(--md-color-surface-primary);
+  font-weight: 600;
+}
+
+.privacy-toggle {
+  margin-top: var(--md-spacing-4);
+}
+
+/* Bunntekst */
+
+.app-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--md-spacing-16);
+  padding: var(--md-spacing-24) var(--md-spacing-16);
+  border-top: 1px solid var(--md-color-border-secondary);
+  background: var(--md-color-surface-white);
+}
+
+.app-footer__links {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--md-typography-size-14);
+}
+
+.app-footer__links li + li::before {
+  content: '|';
+  margin: 0 var(--md-spacing-8);
+  color: var(--md-color-border-primary);
+}
+
+/* Fangstdagbok */
+
+.species-totals {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.species-totals li {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--md-spacing-8);
+  padding: var(--md-spacing-8) 0;
+  border-bottom: 1px solid var(--md-color-border-secondary);
+}
+
+.report-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--md-spacing-12);
+}
+
+.report-card {
+  border: 1px solid var(--md-color-border-secondary);
+  padding: var(--md-spacing-16);
+  display: flex;
+  flex-direction: column;
+  gap: var(--md-spacing-8);
+}
+
+.report-card__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--md-spacing-8);
+}
+
+.report-card__date {
+  font-weight: 600;
+}
+
+.report-card__place {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-size: 0.875rem;
+  color: var(--md-color-text-secondary);
+}
+
+.report-card__place svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.report-card__catches {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--md-spacing-4);
+}
+
+.catch-line {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--md-spacing-8);
+}
+
+.catch-pill {
+  font-size: 0.75rem;
+  padding: 2px var(--md-spacing-8);
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.catch-pill--kept {
+  background: var(--md-color-primary-100);
+  color: var(--md-color-text-inverted);
+}
+
+.catch-pill--released {
+  background: var(--md-color-primary-20);
+  color: var(--md-color-primary-160, var(--md-color-text-primary));
+}
+
+.report-card__meta {
+  font-size: 0.8125rem;
+  color: var(--md-color-text-secondary);
+}
+
+/* Rapporteringsflyt */
+
+.report-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--md-spacing-8);
+  font-size: var(--md-typography-size-14);
+}
+
+.report-top__context {
+  color: var(--md-color-text-secondary);
+  text-align: right;
+}
+
+.report-heading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--md-spacing-8);
+  text-align: center;
+}
+
+.report-heading h1 {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: var(--md-spacing-8);
+}
+
+.report-heading__sub {
+  color: var(--md-color-text-secondary);
+}
+
+.progress {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--md-spacing-8);
+}
+
+.progress__step {
+  display: flex;
+  flex-direction: column;
+  gap: var(--md-spacing-4);
+  font-size: 0.8125rem;
+  color: var(--md-color-text-secondary);
+}
+
+.progress__bar {
+  height: 4px;
+  border-radius: 999px;
+  background: var(--md-color-border-secondary);
+}
+
+.progress__step--done .progress__bar,
+.progress__step--active .progress__bar {
+  background: var(--md-color-primary-100);
+}
+
+.progress__step--active {
+  color: var(--md-color-text-primary);
+  font-weight: 600;
+}
+
+.form-step {
+  display: flex;
+  flex-direction: column;
+  gap: var(--md-spacing-24);
+}
+
+.form-step .md-input__outer-wrapper,
+.form-step .md-combobox,
+.form-step .md-textarea {
+  width: 100%;
+}
+
+.inline-notice {
+  padding: var(--md-spacing-12) var(--md-spacing-16);
+  background: var(--md-color-surface-primary);
+  display: flex;
+  flex-direction: column;
+  gap: var(--md-spacing-4);
+  font-size: 0.9375rem;
+}
+
+.catch-card {
+  margin: 0;
+  border: 1px solid var(--md-color-border-secondary);
+  padding: var(--md-spacing-16);
+  display: flex;
+  flex-direction: column;
+  gap: var(--md-spacing-16);
+  min-width: 0;
+}
+
+.catch-card__legend {
+  float: left;
+  width: calc(100% + 2 * var(--md-spacing-16));
+  margin: calc(-1 * var(--md-spacing-16)) calc(-1 * var(--md-spacing-16)) 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--md-spacing-8) var(--md-spacing-16);
+  background: var(--md-color-surface-primary);
+  font-weight: 700;
+}
+
+.catch-card__legend + * {
+  clear: both;
+}
+
+.field-row {
+  display: grid;
+  grid-template-columns: 1fr 1.5fr;
+  gap: var(--md-spacing-12);
+}
+
+.summary-card {
+  border: 1px solid var(--md-color-border-secondary);
+  padding: var(--md-spacing-16);
+  display: flex;
+  flex-direction: column;
+  gap: var(--md-spacing-12);
+}
+
+.summary-card__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.summary-catches {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.summary-catches li {
+  display: flex;
+  flex-direction: column;
+  padding: var(--md-spacing-8) 0;
+  border-bottom: 1px solid var(--md-color-border-secondary);
+}
+
+.summary-catches li span:last-child {
+  font-size: 0.875rem;
+  color: var(--md-color-text-secondary);
+}
+
+.sticky-actions {
+  position: sticky;
+  bottom: 0;
+  margin: 0 calc(-1 * var(--md-spacing-16)) calc(-1 * var(--md-spacing-40));
+  padding: var(--md-spacing-12) var(--md-spacing-16) calc(var(--md-spacing-12) + env(safe-area-inset-bottom));
+  background: var(--md-color-surface-white);
+  border-top: 1px solid var(--md-color-border-secondary);
+}
+
+.sticky-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--md-spacing-8);
+}
+
+/* Kvittering og profil */
+
+.receipt-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: var(--md-spacing-8);
+  padding-top: var(--md-spacing-16);
+}
+
+.receipt-hero__icon {
+  width: 4rem;
+  height: 4rem;
+  color: var(--md-color-primary-100);
+  fill: currentColor;
+}
+
+.attach-card {
+  padding: var(--md-spacing-24) var(--md-spacing-16);
+  background: var(--md-color-surface-primary);
+  display: flex;
+  flex-direction: column;
+  gap: var(--md-spacing-12);
+}
+
+.attach-card__icon {
+  width: 2rem;
+  height: 2rem;
+  color: var(--md-color-primary-100);
+}
+
+.attach-card .md-button {
+  align-self: stretch;
+  justify-content: center;
+}
+
+.profile-card {
+  display: flex;
+  align-items: center;
+  gap: var(--md-spacing-16);
+  padding: var(--md-spacing-16);
+  border: 1px solid var(--md-color-border-secondary);
+}
+
+.profile-card__icon {
+  width: 3rem;
+  height: 3rem;
+  color: var(--md-color-primary-100);
+}
+
+.profile-card__name {
+  font-weight: 600;
+}
+
+.profile-card__meta {
+  font-size: 0.875rem;
+  color: var(--md-color-text-secondary);
+}
+
+@media (min-width: 34rem) {
+  body {
+    padding: var(--md-spacing-24) 0;
+  }
+
+  .app {
+    min-height: calc(100vh - 3rem);
+    border: 1px solid var(--md-color-border-secondary);
+  }
+}
