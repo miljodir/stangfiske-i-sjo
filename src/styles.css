@@ -140,8 +140,27 @@ p {
   line-height: 1.2;
 }
 
+/* Smal skjerm: tjenestenavnet får brytes og krympe, så det ikke overlapper «Logg inn». */
+@media (max-width: 29.99rem) {
+  .app-header__bar {
+    gap: var(--md-spacing-8);
+  }
+
+  .app-header__brand {
+    gap: var(--md-spacing-8);
+    flex: 1 1 auto;
+  }
+
+  .app-header__title {
+    min-width: 0;
+    white-space: normal;
+    font-size: var(--md-typography-size-16);
+  }
+}
+
 .app-header__actions {
   display: flex;
+  flex-shrink: 0;
   align-items: center;
   gap: var(--md-spacing-12);
 }
@@ -560,9 +579,10 @@ p {
   --released: var(--md-color-attention-error-2);
 }
 
+/* Pukkellaks har én oppføring i fargeforklaringen, så hele stolpen får samme farge. */
 .species-color--pukkellaks {
   --kept: var(--md-color-grey-6);
-  --released: var(--md-color-grey-3);
+  --released: var(--md-color-grey-6);
 }
 
 .column-chart__axis-label {
@@ -736,10 +756,51 @@ p {
   font-weight: 600;
 }
 
-.data-table__row--current th,
-.data-table__row--current td {
-  background: var(--md-color-surface-primary);
-  font-weight: 600;
+/* Valgfritt mønster for brede tabeller: horisontal rulling inne i tabellområdet
+   (.data-table__wrap--scroll) og fast første kolonne (.data-table--sticky-first). */
+.data-table__wrap--scroll {
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+
+.data-table__wrap--scroll:focus-visible {
+  outline: 2px solid var(--md-color-primary-100);
+  outline-offset: 2px;
+}
+
+.data-table--sticky-first thead th {
+  background: var(--md-color-green-2);
+  border-bottom-color: var(--md-color-border-secondary);
+  padding-top: var(--md-spacing-12);
+  padding-bottom: var(--md-spacing-12);
+}
+
+.data-table--sticky-first th:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  padding-left: var(--md-spacing-8);
+  padding-right: var(--md-spacing-12);
+  background: var(--md-color-surface-white);
+  box-shadow: inset -1px 0 0 var(--md-color-border-secondary);
+}
+
+.data-table--sticky-first thead th:first-child {
+  z-index: 2;
+  font-weight: 700;
+  background: var(--md-color-green-2);
+}
+
+.data-table td.data-table__masked {
+  text-align: left;
+  color: var(--md-color-text-secondary);
+  font-style: italic;
+}
+
+.chart-card__pagination {
+  margin-top: var(--md-spacing-16);
 }
 
 .privacy-toggle {

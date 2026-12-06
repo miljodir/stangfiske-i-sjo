@@ -99,10 +99,15 @@ function SpeciesBreakdown({ bySpecies, measure = 'count', speciesFilter }) {
     h(
       'ul',
       { className: 'column-chart__legend', 'aria-hidden': 'true' },
-      rows.flatMap((r) => [
-        h('li', { key: `${r.id}-kept`, className: `column-chart__legend-item column-chart__legend-item--kept species-color--${r.id}` }, `${r.name}, avlivet`),
-        h('li', { key: `${r.id}-released`, className: `column-chart__legend-item column-chart__legend-item--released species-color--${r.id}` }, `${r.name}, gjenutsatt`),
-      ]),
+      rows.flatMap((r) => {
+        // Pukkellaks har én oppføring; stolpen har én farge, og fordelingen avlivet/gjenutsatt står i tabellen.
+        const single = r.id === 'pukkellaks';
+        return [
+          h('li', { key: `${r.id}-kept`, className: `column-chart__legend-item column-chart__legend-item--kept species-color--${r.id}` }, single ? r.name : `${r.name}, avlivet`),
+          !single &&
+            h('li', { key: `${r.id}-released`, className: `column-chart__legend-item column-chart__legend-item--released species-color--${r.id}` }, `${r.name}, gjenutsatt`),
+        ];
+      }),
     ),
   );
 }

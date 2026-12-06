@@ -44,6 +44,8 @@ Stangfiske i sjø er anbefalt som første steg mot en tjeneste for fritidsfisker
 - 03.12.2026: Redskap er agntype (flue, organisk agn, sluk/wobbler) pluss «Annet», som dekker håndsnøre.
 - 03.12.2026: Oppdrett, bilde og kommentar er valgfrie felt. Dato er påkrevd.
 - 04.12.2026: Den offentlige oversikten har ingen visning per uke. Fangst vises bare totalt og per fylke. Områdefilteret (Norge, fylke, kommune) beholdes.
+- 06.12.2026: Visningen per fylke har kolonnene Laks < 3 kg, Laks 3–6,9 kg, Laks ≥ 7 kg, Sjøørret, Sjørøye, Regnbueørret og Pukkellaks, i antall eller vekt. Antall rapporter og samlet antall fisk vises ikke der. Om regnbueørret skal kunne rapporteres, er ikke avklart.
+- 06.12.2026: Oversikten har tre nivåer med egne sider: Norge, fylke og kystkommune. Fylkesnavnene i visningen per fylke lenker til fylkessiden. Fylkessiden har visningene «Totalt» (valgt når siden åpnes) og «Kommune», med samme kolonner som visningen per fylke. Kommuner uten rapporter vises med tomme felt. Kommunesiden viser bare «Totalt». I sjø tilsvarer kystkommune elv/vassdrag i elvedesignet. Fylkessiden har ikke flisen for sesongrapportering. Kart i toppfeltet er ikke avklart (kartdata og lisens), så prototypen viser en nøytral plassholder.
 - 03.12.2026: Løsningen spør ikke om nullfangst eller fisketid.
 - 03.12.2026: Fangst i 100-metersonen rapporteres som sjøfangst.
 - 03.12.2026: Kommunetall vises offentlig når kommunen har flere enn 4 rapporter. Ikke bekreftet av personvernombudet.
@@ -73,8 +75,9 @@ Stangfiske i sjø er anbefalt som første steg mot en tjeneste for fritidsfisker
 6. Som fisker, innbygger eller forvalter vil jeg se fangsten for hele landet, per fylke og per kystkommune, slik at alle har samme oversikt uten å be om tall.
    - Offentlig, uten innlogging.
    - Nøkkeltall øverst (vekt per art, samlet antall fisk, antall rapporter).
-   - Filter: område (Norge, fylke, kommune), år, art, avlivet/gjenutsatt, antall eller vekt.
-   - Fangst per art fordelt på avlivet og gjenutsatt, totalt og per fylke. Ingen visning per uke (04.12.2026).
+   - Egne sider for Norge, fylke og kystkommune. Fylke velges i filteret eller i tabellen; kommune velges i fylkessidens kommunetabell (06.12.2026).
+   - Filter: fylke, år, art, avlivet/gjenutsatt, antall eller vekt.
+   - Fangst per art fordelt på avlivet og gjenutsatt, totalt, per fylke (Norgessiden) og per kommune (fylkessiden). Ingen visning per uke (04.12.2026).
    - Nedlasting av utvalget.
 
 ### Forvaltning

@@ -4,13 +4,23 @@ Stangfiske i sjø er et prosjekt for å utforske en digital løsning for stangfi
 
 ## Status
 
-Prosjektet er i en tidlig konseptfase. En første mobil-først klikkbar prototype ligger i [src/](src/). Den bruker kun syntetiske data, har ingen ekte innlogging eller backend, og sender ingenting til Miljødirektoratet. Rammeverk, byggeverktøy og øvrige løsninger er ikke avklart.
+Prosjektet er i konseptfasen. En klikkbar mobil-først-prototype er merget inn i `main`. Den er ikke en produksjonsløsning:
 
-Se [prototypebeskrivelsen](docs/prototype.md) for hva prototypen dekker og hvilke spørsmål som fortsatt er åpne.
+- Den bruker bare syntetiske data.
+- Innloggingen er simulert, og det finnes ingen backend.
+- Rapporter sendes ikke inn til Miljødirektoratet.
+
+Prototypen inneholder:
+
+- **Offentlig oversikt** med nøkkeltall, filtre (område, år, art, avlivet/gjenutsatt, antall/vekt), visningene «Totalt» og «Per fylke» og CSV-nedlasting.
+- **Fangstrapportering**, enten med simulert innlogging eller uten innlogging. Rapporten kan knyttes til en profil etterpå.
+- **Fangstdagbok** med sesongtall og siste fangster.
+
+Detaljer står i [docs/prototype.md](docs/prototype.md).
 
 ## Kjør prototypen
 
-Prototypen bygges med et lite Node-skript uten ekstra avhengigheter (krever Node 20 eller nyere):
+Krever Node 20 eller nyere. Prototypen bygges med et lite Node-skript uten ekstra avhengigheter:
 
 ```bash
 npm ci
@@ -19,26 +29,25 @@ node scripts/serve.mjs
 
 Åpne <http://localhost:5173>. Serveren bygger på nytt ved endringer i `src/`. For bare å bygge til `dist/`: `node scripts/build.mjs`.
 
-Oppdagelsesdokumentasjonen ligger i [docs/discovery/](docs/discovery/). Den beskriver forslag og åpne spørsmål; den er ikke i seg selv en avklaring av faglige, arkitektoniske eller personvernmessige forhold.
-
-Se [prosjektreferanser](docs/discovery/05-referanser.md) for designreferanser og tidligere prototyper.
-
 ## Pakker
 
-Prosjektet har et minimalt npm-oppsett med Miljødirektoratets offisielle React- og CSS-pakker, samt React og React DOM. Installer avhengighetene fra låsefilen med:
+Prototypen bruker Miljødirektoratets offisielle [`@miljodirektoratet/md-react` og `@miljodirektoratet/md-css`](https://github.com/miljodir/md-components), sammen med React og React DOM. Avhengighetene installeres fra låsefilen med `npm ci`.
 
-```bash
-npm ci
-```
+Fontene Sofia Pro og Open Sans ligger lokalt i [src/fonts/](src/fonts/), så siden henter ikke fonter fra nettet. Miljødirektoratets lisens for Sofia Pro dekker prototypen og lagring av fontfilene i repoet (bekreftet 04.12.2026). Open Sans har [SIL Open Font License](src/fonts/open-sans/OFL.txt).
 
-I en fremtidig React-applikasjon kan komponenter og tilhørende CSS importeres som beskrevet i [komponentbibliotekets dokumentasjon](https://github.com/miljodir/md-components):
+## Dokumentasjon
 
-```javascript
-import { MdButton } from '@miljodirektoratet/md-react';
-import '@miljodirektoratet/md-css';
-```
+- [docs/discovery/](docs/discovery/) inneholder oppdagelsesdokumentasjonen. Den beskriver forslag og åpne spørsmål og er ikke i seg selv en avklaring av faglige, arkitektoniske eller personvernmessige forhold.
+- [Prosjektreferanser](docs/discovery/05-referanser.md) lister designreferanser og tidligere prototyper.
 
-Komponentbibliotekets dokumentasjon har egne begrensninger for bruk og videreformidling av skrifttyper. Gjeldende lisensvilkår må avklares før skrifttypene tas i bruk eller distribueres.
+## Åpne avklaringer
+
+- Hvordan små tall skal vises offentlig, og hvilken grense som skal gjelde. Dette er ikke avklart med personvernombudet.
+- Autoritativ liste over kystkommuner.
+- Foreløpig artsliste.
+- Innloggingsløsning, backend og byggeverktøy.
+
+Hele listen står i [docs/prototype.md](docs/prototype.md).
 
 ## Rammer
 
