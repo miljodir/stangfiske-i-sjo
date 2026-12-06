@@ -1,7 +1,7 @@
 'use strict';
 
 const { SPECIES } = require('./species');
-const { COUNTIES } = require('./geography');
+const { COUNTIES, MUNICIPALITIES } = require('./geography');
 
 // Felles sammenstilling for offentlig oversikt, kommunetall etter innsending og
 // fangstdagbok (MVP: samme sammenstilling, ulike utvalg).
@@ -64,10 +64,65 @@ function summarize(reports, catchFilter = {}) {
   return { reportCount: reports.length, reportsWithMatch, latestDate, fishCount, weightKg, bySpecies };
 }
 
+// Kolonner i fylkestabellen (avklart 06.12.2026). Laks deles i vektklasser per fisk:
+// < 3 kg, 3 til under 7 kg («3–6,9 kg») og ≥ 7 kg, uten hull eller overlapp.
+// Regnbueørret er ikke i artslisten for rapportering, så kolonnen viser bare faktiske fangster (i dag ingen).
+// Vektklasser krever vekt per fisk. Laks kan ikke registreres samlet (allowGroupedCount), så hver
+// laksefangst er én fisk. En samlet laksefangst avvises i stedet for å klassifiseres etter snittvekt.
+function fishWeightKg(c) {
+  if (c.count !== 1) {
+    throw new Error(`Vektklasse krever én fisk per fangst, men fikk ${c.species} med antall ${c.count}.`);
+  }
+  return c.weightKg;
+}
+const COUNTY_COLUMNS = [
+  { id: 'laks-small', label: 'Laks < 3 kg', match: (c) => c.species === 'laks' && fishWeightKg(c) < 3 },
+  { id: 'laks-medium', label: 'Laks 3–6,9 kg', match: (c) => c.species === 'laks' && fishWeightKg(c) >= 3 && fishWeightKg(c) < 7 },
+  { id: 'laks-large', label: 'Laks ≥ 7 kg', match: (c) => c.species === 'laks' && fishWeightKg(c) >= 7 },
+  { id: 'sjoaure', label: 'Sjøørret', match: (c) => c.species === 'sjoaure' },
+  { id: 'sjoroye', label: 'Sjørøye', match: (c) => c.species === 'sjoroye' },
+  { id: 'regnbueorret', label: 'Regnbueørret', match: (c) => c.species === 'regnbueorret' },
+  { id: 'pukkellaks', label: 'Pukkellaks', match: (c) => c.species === 'pukkellaks' },
+];
+
+function summarizeColumns(reports, catchFilter = {}, columns = COUNTY_COLUMNS) {
+  const totals = Object.fromEntries(columns.map((col) => [col.id, { count: 0, weightKg: 0 }]));
+  for (const report of reports) {
+    for (const c of report.catches) {
+      if (!matchesCatch(c, catchFilter)) continue;
+      const col = columns.find((x) => x.match(c));
+      if (!col) continue;
+      totals[col.id].count += c.count;
+      totals[col.id].weightKg += c.weightKg;
+    }
+  }
+  return totals;
+}
+
 function summarizeByCounty(reports, catchFilter = {}) {
   return COUNTIES.map((county) => {
     const group = reports.filter((r) => r.countyId === county.id);
-    return { key: county.id, name: county.name, reports: group, summary: summarize(group, catchFilter) };
+    return {
+      key: county.id,
+      name: county.name,
+      reports: group,
+      summary: summarize(group, catchFilter),
+      columns: summarizeColumns(group, catchFilter),
+    };
+  });
+}
+
+// Kystkommunene i ett fylke i alfabetisk rekkefølge, med samme kolonner som fylkestabellen.
+// Kommuner uten rapporter får columns: null, slik at tabellen kan vise tomme celler i stedet for 0.
+function summarizeCountyMunicipalities(reports, countyId, catchFilter = {}) {
+  return MUNICIPALITIES.filter((m) => m.countyId === countyId).map((m) => {
+    const group = reports.filter((r) => r.municipality === m.name);
+    return {
+      key: m.id,
+      name: m.name,
+      reportCount: group.length,
+      columns: group.length ? summarizeColumns(group, catchFilter) : null,
+    };
   });
 }
 
@@ -82,4 +137,4 @@ function summarizeByMunicipality(reports) {
   return [...map.values()].sort((a, b) => b.fishCount - a.fishCount);
 }
 
-module.exports = { filterReports, summarize, summarizeByCounty, summarizeByMunicipality, yearOf };
+module.exports = { filterReports, summarize, summarizeByCounty, summarizeCountyMunicipalities, summarizeByMunicipality, summarizeColumns, COUNTY_COLUMNS, yearOf };

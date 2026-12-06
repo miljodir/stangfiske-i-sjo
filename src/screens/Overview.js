@@ -11,14 +11,15 @@ const {
   MdIconPerson,
   MdIconAdd,
   MdIconDownload,
+  MdPagination,
 } = require('@miljodirektoratet/md-react');
 const { COUNTIES, countyById } = require('../data/geography');
 const { SPECIES, SPECIES_LIST_IS_PROVISIONAL, speciesById } = require('../data/species');
-const { filterReports, summarize, summarizeByCounty } = require('../data/stats');
+const { filterReports, summarize, summarizeByCounty, summarizeCountyMunicipalities, COUNTY_COLUMNS } = require('../data/stats');
 const { PROPOSED_MIN_REPORTS_PREVIEW } = require('../data/privacy');
 const { Section, Breadcrumbs } = require('../components/Layout');
 const { SpeciesTiles, SpeciesBreakdown, Segmented } = require('../components/Figures');
-const { formatNumber, formatShortDate } = require('../format');
+const { formatNumber, formatKg, formatShortDate } = require('../format');
 
 const ALL = 'alle';
 
@@ -30,60 +31,139 @@ function downloadCsv(rows, filename) {
   URL.revokeObjectURL(url);
 }
 
-function OverviewScreen({ reports, today, signedIn, onSignInAndReport, onReportWithoutSignIn, onReport }) {
+const PAGE_SIZE = 25;
+const EMPTY = '';
+
+// Én skjerm for tre nivåer: Norge (#/oversikt), fylke (#/fylke/<id>) og kystkommune (#/kommune/<id>).
+// Kystkommune i sjø tilsvarer elv/vassdrag i elvedesignet.
+function OverviewScreen({ reports, today, signedIn, countyId, municipality, onNavigate, onSignInAndReport, onReportWithoutSignIn, onReport }) {
   const thisYear = today.getFullYear();
   const [year, setYear] = useState(String(thisYear));
-  const [countyId, setCountyId] = useState(ALL);
-  const [municipality, setMunicipality] = useState(ALL);
   const [species, setSpecies] = useState(ALL);
   const [outcome, setOutcome] = useState(ALL);
   const [measure, setMeasure] = useState('count');
-  const [viewChoice, setView] = useState('total');
   const [previewPrivacyRule, setPreviewPrivacyRule] = useState(false);
 
-  const county = countyId === ALL ? null : countyById(countyId);
-  const areaFilter = {
-    year: Number(year),
-    countyId: county ? county.id : undefined,
-    municipality: municipality === ALL ? undefined : municipality,
-  };
-  const catchFilter = { species, outcome };
+  const county = countyId ? countyById(countyId) : null;
+  const level = municipality ? 'municipality' : county ? 'county' : 'country';
+  const areaKey = `${countyId || ''}/${municipality || ''}`;
 
+  // «Totalt» er valgt og første side vises hver gang et område åpnes, også ved retur; øvrige filtre beholdes.
+  const [viewState, setViewState] = useState({ key: areaKey, view: 'total' });
+  const [pageState, setPageState] = useState({ key: areaKey, page: 1 });
+  if (viewState.key !== areaKey) setViewState({ key: areaKey, view: 'total' });
+  if (pageState.key !== areaKey) setPageState({ key: areaKey, page: 1 });
+  const view = viewState.key === areaKey ? viewState.view : 'total';
+  const page = pageState.key === areaKey ? pageState.page : 1;
+  const setView = (v) => setViewState({ key: areaKey, view: v });
+  const setPage = (p) => setPageState({ key: areaKey, page: p });
+
+  const areaFilter = { year: Number(year), countyId: county ? county.id : undefined, municipality };
+  const catchFilter = { species, outcome };
+  const yearReports = useMemo(() => filterReports(reports, { year: areaFilter.year }), [reports, year]);
   const selected = useMemo(() => filterReports(reports, areaFilter), [reports, year, countyId, municipality]);
   const summary = useMemo(() => summarize(selected, catchFilter), [selected, species, outcome]);
-  // «Per fylke» viser alltid alle fylker; områdefilteret markerer valgt fylke.
-  const counties = useMemo(
-    () => summarizeByCounty(filterReports(reports, { year: areaFilter.year }), catchFilter),
-    [reports, year, species, outcome],
+  const counties = useMemo(() => summarizeByCounty(yearReports, catchFilter), [yearReports, species, outcome]);
+  const municipalities = useMemo(
+    () => (county ? summarizeCountyMunicipalities(yearReports, county.id, catchFilter) : []),
+    [yearReports, countyId, species, outcome],
   );
 
-  const areaName = areaFilter.municipality || (county ? county.name : 'Hele Norge');
-  const selectedHidden = previewPrivacyRule && areaFilter.municipality && selected.length < PROPOSED_MIN_REPORTS_PREVIEW;
+  const areaName = municipality || (county ? county.name : 'Norge');
+  const isMasked = (reportCount) => previewPrivacyRule && reportCount > 0 && reportCount < PROPOSED_MIN_REPORTS_PREVIEW;
+  const selectedHidden = previewPrivacyRule && level === 'municipality' && selected.length < PROPOSED_MIN_REPORTS_PREVIEW;
 
-  function exportSelection() {
-    const header = ['Område', 'År', 'Art', 'Avlivet/gjenutsatt', 'Rapporter', 'Antall fisk', 'Vekt (kg)'];
-    const rows = (view === 'area' ? counties : [{ name: areaName, summary }]).map((a) => {
-      const masked = view !== 'area' && selectedHidden;
-      return [
-        a.name,
-        year,
-        species === ALL ? 'Alle' : speciesById(species).name,
-        outcome === ALL ? 'Alle' : outcome,
-        masked ? 'skjult' : a.summary.reportCount,
-        masked ? 'skjult' : a.summary.fishCount,
-        masked ? 'skjult' : a.summary.weightKg.toFixed(1),
-      ];
-    });
-    downloadCsv([['SYNTETISKE PROTOTYPEDATA - ikke reelle fangsttall'], header, ...rows], `syntetisk-fangst-${year}.csv`);
-  }
+  const viewOptions = {
+    country: [
+      { value: 'total', text: 'Totalt' },
+      { value: 'area', text: 'Per fylke' },
+    ],
+    county: [
+      { value: 'total', text: 'Totalt' },
+      { value: 'municipalities', text: 'Kommune' },
+    ],
+    municipality: null,
+  }[level];
 
-  const view = viewChoice;
-  const fmtCell = (v) => (measure === 'weight' ? formatNumber(Math.round(v * 10) / 10) : formatNumber(v));
+  const totalPages = Math.max(1, Math.ceil(municipalities.length / PAGE_SIZE));
+  const currentPage = Math.min(page, totalPages);
+  const pageRows = municipalities.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
+
+  const columnValue = (v) => (measure === 'weight' ? formatKg(v.weightKg).replace(/\s*kg$/, '') : formatNumber(v.count));
+  const csvValue = (v) => (measure === 'weight' ? v.weightKg.toFixed(1) : v.count);
   const measureText = measure === 'weight' ? 'vekt i kg' : 'antall fisk';
   const chartTitle = {
-    total: `Sjøfangst i ${areaName === 'Hele Norge' ? 'Norge' : areaName} ${year} (${measureText})`,
+    total: `Sjøfangst i ${areaName} ${year} (${measureText})`,
     area: `Per fylke ${year} (${measureText})`,
+    municipalities: `Sjøfangst per kommune i ${areaName} ${year} (${measureText})`,
   }[view];
+
+  function exportSelection() {
+    const filterCells = [year, species === ALL ? 'Alle' : speciesById(species).name, outcome === ALL ? 'Alle' : outcome];
+    const unit = measure === 'weight' ? 'Vekt (kg)' : 'Antall fisk';
+    const note = ['SYNTETISKE PROTOTYPEDATA - ikke reelle fangsttall'];
+    if (view === 'area' || view === 'municipalities') {
+      const first = view === 'area' ? 'Fylke' : 'Kommune';
+      const header = [first, 'År', 'Art', 'Avlivet/gjenutsatt', 'Mål', ...COUNTY_COLUMNS.map((col) => col.label)];
+      const source = view === 'area' ? counties : municipalities;
+      const rows = source.map((a) => {
+        let cells;
+        if (view === 'municipalities' && isMasked(a.reportCount)) cells = COUNTY_COLUMNS.map(() => 'skjult');
+        else if (!a.columns) cells = COUNTY_COLUMNS.map(() => EMPTY);
+        else cells = COUNTY_COLUMNS.map((col) => csvValue(a.columns[col.id]));
+        return [a.name, ...filterCells, unit, ...cells];
+      });
+      const suffix = view === 'area' ? 'per-fylke' : `per-kommune-${county.id}`;
+      downloadCsv([note, header, ...rows], `syntetisk-fangst-${suffix}-${year}.csv`);
+      return;
+    }
+    const header = ['Område', 'År', 'Art', 'Avlivet/gjenutsatt', 'Rapporter', 'Antall fisk', 'Vekt (kg)'];
+    const masked = selectedHidden;
+    const row = [
+      areaName,
+      ...filterCells,
+      masked ? 'skjult' : summary.reportCount,
+      masked ? 'skjult' : summary.fishCount,
+      masked ? 'skjult' : summary.weightKg.toFixed(1),
+    ];
+    downloadCsv([note, header, row], `syntetisk-fangst-${year}.csv`);
+  }
+
+  // Bred tabell med fast første kolonne og vannrett rulling inne i tabellområdet.
+  function areaTable({ firstLabel, rows, hrefFor }) {
+    return h(
+      'div',
+      { className: 'data-table__wrap data-table__wrap--scroll', role: 'region', 'aria-labelledby': 'chart-title', tabIndex: 0 },
+      h(
+        'table',
+        { className: 'data-table data-table--sticky-first' },
+        h('thead', null, h('tr', null, h('th', { scope: 'col' }, firstLabel), COUNTY_COLUMNS.map((col) => h('th', { key: col.id, scope: 'col' }, col.label)))),
+        h(
+          'tbody',
+          null,
+          rows.map((a) => {
+            const masked = a.reportCount !== undefined && isMasked(a.reportCount);
+            let cells;
+            if (masked) cells = [h('td', { key: 'masked', colSpan: COUNTY_COLUMNS.length, className: 'data-table__masked' }, 'Skjult i forhåndsvisningen (for få rapporter)')];
+            else if (!a.columns) cells = COUNTY_COLUMNS.map((col) => h('td', { key: col.id }, EMPTY));
+            else cells = COUNTY_COLUMNS.map((col) => h('td', { key: col.id }, columnValue(a.columns[col.id])));
+            return h(
+              'tr',
+              { key: a.key, className: a.columns ? undefined : 'data-table__row--empty' },
+              h('th', { scope: 'row' }, h(MdLink, { href: hrefFor(a.key) }, a.name), !a.columns && h('span', { className: 'visually-hidden' }, ' (ingen rapporter)')),
+              cells,
+            );
+          }),
+        ),
+      ),
+    );
+  }
+
+  const breadcrumbs = [
+    { label: 'Norge', onClick: level !== 'country' ? () => onNavigate('oversikt') : undefined },
+    ...(county ? [{ label: county.name, onClick: level === 'municipality' ? () => onNavigate(`fylke/${county.id}`) : undefined }] : []),
+    ...(municipality ? [{ label: municipality }] : []),
+  ];
 
   return h(
     'div',
@@ -91,7 +171,7 @@ function OverviewScreen({ reports, today, signedIn, onSignInAndReport, onReportW
     h(
       'div',
       { className: 'hero' },
-      h('h1', { className: 'hero__title' }, areaName === 'Hele Norge' ? 'Norge' : areaName),
+      h('h1', { className: 'hero__title' }, areaName),
       signedIn && h(MdButton, { className: 'hero__cta', leftIcon: h(MdIconAdd, { 'aria-hidden': true }), onClick: onReport }, 'Rapporter fangst'),
       h(
         'div',
@@ -107,6 +187,7 @@ function OverviewScreen({ reports, today, signedIn, onSignInAndReport, onReportW
     ),
 
     !signedIn &&
+      level === 'country' &&
       h(
         'div',
         { className: 'routes' },
@@ -120,13 +201,7 @@ function OverviewScreen({ reports, today, signedIn, onSignInAndReport, onReportW
         ),
       ),
 
-    h(Breadcrumbs, {
-      items: [
-        { label: 'Norge', onClick: county ? () => { setCountyId(ALL); setMunicipality(ALL); } : undefined },
-        ...(county ? [{ label: county.name, onClick: areaFilter.municipality ? () => setMunicipality(ALL) : undefined }] : []),
-        ...(areaFilter.municipality ? [{ label: areaFilter.municipality }] : []),
-      ],
-    }),
+    h(Breadcrumbs, { items: breadcrumbs }),
 
     selectedHidden
       ? h(MdAlertMessage, {
@@ -138,11 +213,15 @@ function OverviewScreen({ reports, today, signedIn, onSignInAndReport, onReportW
           bySpecies: summary.bySpecies,
           measure,
           speciesFilter: species,
-          status: {
-            label: `Rapporter ${year}`,
-            value: formatNumber(summary.reportCount),
-            sub: summary.latestDate ? `Siste rapport ${formatShortDate(summary.latestDate)}` : 'Ingen rapporter ennå',
-          },
+          // Statuskortet vises bare for hele landet; fylkessiden har ikke «Sesongrapportering» (avklart 06.12.2026).
+          status:
+            level === 'country'
+              ? {
+                  label: `Rapporter ${year}`,
+                  value: formatNumber(summary.reportCount),
+                  sub: summary.latestDate ? `Siste rapport ${formatShortDate(summary.latestDate)}` : 'Ingen rapporter ennå',
+                }
+              : undefined,
         }),
     h('p', { className: 'caveat' }, 'Tallene viser bare det som er rapportert. Lav rapportering kan se ut som lav fangst. Alle tall i prototypen er syntetiske.'),
 
@@ -150,13 +229,10 @@ function OverviewScreen({ reports, today, signedIn, onSignInAndReport, onReportW
       'div',
       { className: 'filters', role: 'group', 'aria-label': 'Filtrer fangsttall' },
       h(MdSelect, {
-        label: 'Område',
-        value: countyId,
+        label: 'Fylke',
+        value: county ? county.id : ALL,
         options: [{ value: ALL, text: 'Hele Norge' }, ...COUNTIES.map((c) => ({ value: c.id, text: c.name }))],
-        onSelectOption: (v) => {
-          setCountyId(v);
-          setMunicipality(ALL);
-        },
+        onSelectOption: (v) => onNavigate(v === ALL ? 'oversikt' : `fylke/${v}`),
       }),
       h(MdSelect, {
         label: 'År',
@@ -180,17 +256,6 @@ function OverviewScreen({ reports, today, signedIn, onSignInAndReport, onReportW
         ],
         onSelectOption: setOutcome,
       }),
-      county &&
-        h(
-          'div',
-          { className: 'filters__wide' },
-          h(MdSelect, {
-            label: 'Kystkommune',
-            value: municipality,
-            options: [{ value: ALL, text: `Alle i ${county.name}` }, ...county.municipalities.map((m) => ({ value: m, text: m }))],
-            onSelectOption: setMunicipality,
-          }),
-        ),
     ),
 
     !selectedHidden &&
@@ -200,15 +265,7 @@ function OverviewScreen({ reports, today, signedIn, onSignInAndReport, onReportW
         h(
           'div',
           { className: 'chart-card__controls' },
-          h(Segmented, {
-            label: 'Visning',
-            value: view,
-            onChange: setView,
-            options: [
-              { value: 'total', text: 'Totalt' },
-              { value: 'area', text: 'Per fylke' },
-            ],
-          }),
+          viewOptions && h(Segmented, { label: 'Visning', value: view, onChange: setView, options: viewOptions }),
           h(Segmented, {
             label: 'Mål',
             value: measure,
@@ -223,34 +280,14 @@ function OverviewScreen({ reports, today, signedIn, onSignInAndReport, onReportW
         h('h2', { id: 'chart-title', className: 'chart-card__title' }, chartTitle),
 
         view === 'total' && h(SpeciesBreakdown, { bySpecies: summary.bySpecies, measure, speciesFilter: species }),
-
-        view === 'area' &&
+        view === 'area' && areaTable({ firstLabel: 'Fylke', rows: counties, hrefFor: (id) => `#/fylke/${id}` }),
+        view === 'municipalities' &&
           h(
             'div',
-            { className: 'data-table__wrap' },
-            h(
-              'table',
-              { className: 'data-table' },
-              h('thead', null, h('tr', null, h('th', { scope: 'col' }, 'Fylke'), h('th', { scope: 'col' }, 'Rapporter'), h('th', { scope: 'col', className: 'data-table__group' }, measure === 'weight' ? 'Vekt (kg)' : 'Fisk'))),
-              h(
-                'tbody',
-                null,
-                counties.map((a) => {
-                  const current = county && county.id === a.key;
-                  const select = () => {
-                    setCountyId(a.key);
-                    setMunicipality(ALL);
-                  };
-                  return h(
-                    'tr',
-                    { key: a.key, className: current ? 'data-table__row--current' : undefined, 'aria-current': current ? 'location' : undefined },
-                    h('th', { scope: 'row' }, current ? a.name : h('button', { type: 'button', className: 'link-button', onClick: select }, a.name)),
-                    h('td', null, formatNumber(a.summary.reportCount)),
-                    h('td', { className: 'data-table__group' }, measure === 'weight' ? fmtCell(a.summary.weightKg) : formatNumber(a.summary.fishCount)),
-                  );
-                }),
-              ),
-            ),
+            null,
+            areaTable({ firstLabel: 'Kommune', rows: pageRows, hrefFor: (id) => `#/kommune/${id}` }),
+            h(MdPagination, { className: 'chart-card__pagination', totalPages, currentPage, onPageChange: setPage }),
+            municipalities.some((m) => !m.columns) && h('p', { className: 'caveat' }, 'Tomme rader betyr at kommunen ikke har rapporter i valgt år.'),
           ),
         SPECIES_LIST_IS_PROVISIONAL && h('p', { className: 'caveat' }, 'Artslisten er foreløpig og ikke faglig bekreftet.'),
       ),

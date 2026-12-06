@@ -1,6 +1,6 @@
 'use strict';
 
-const { MUNICIPALITIES } = require('./geography');
+const { COUNTIES, MUNICIPALITIES } = require('./geography');
 const { GEAR, PLATFORMS } = require('./species');
 
 // Alle data i prototypen er syntetiske og generert her med fast frø, slik at
@@ -18,6 +18,22 @@ function createRandom(seed) {
 }
 
 const pick = (random, list) => list[Math.floor(random() * list.length)];
+
+function pickWeighted(random, list, weightOf) {
+  let roll = random() * list.reduce((sum, item) => sum + weightOf(item), 0);
+  for (const item of list) {
+    roll -= weightOf(item);
+    if (roll < 0) return item;
+  }
+  return list[list.length - 1];
+}
+
+// Velg fylke først og så kommune, slik at fylker med mange kommuner ikke får alle rapportene.
+function pickMunicipality(random, municipalities) {
+  const counties = COUNTIES.filter((c) => municipalities.some((m) => m.countyId === c.id));
+  const county = pickWeighted(random, counties, (c) => c.weight || 1);
+  return pickWeighted(random, municipalities.filter((m) => m.countyId === county.id), (m) => m.weight);
+}
 const round1 = (value) => Math.round(value * 10) / 10;
 const pad = (n) => String(n).padStart(2, '0');
 const isoDate = (date) => `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
@@ -69,7 +85,7 @@ function generateReports({ seed, year, count, until, municipalities = MUNICIPALI
   for (let i = 0; reports.length < count && i < count * 4; i += 1) {
     const date = randomDate(random, year, until);
     if (!date) continue;
-    const municipality = pick(random, municipalities);
+    const municipality = pickMunicipality(random, municipalities);
     const id = `${idPrefix}-${year}-${reports.length}`;
     reports.push({
       id,

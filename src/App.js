@@ -10,11 +10,27 @@ const { DiaryScreen } = require('./screens/Diary');
 const { ReportScreen } = require('./screens/Report');
 const { ReceiptScreen } = require('./screens/Receipt');
 
+const { countyById, municipalityById } = require('./data/geography');
+
 const ROUTES = ['oversikt', 'dagbok', 'logg-inn', 'rapporter', 'kvittering'];
 
+// Områdesider for fangsttall: #/fylke/<id> og #/kommune/<id>.
 function readRoute() {
   const route = window.location.hash.replace(/^#\/?/, '');
+  const [base, id] = route.split('/');
+  if (base === 'fylke' && countyById(id)) return route;
+  if (base === 'kommune' && municipalityById(id)) return route;
   return ROUTES.includes(route) ? route : null;
+}
+
+function areaOf(route) {
+  const [base, id] = route.split('/');
+  if (base === 'fylke') return { countyId: id };
+  if (base === 'kommune') {
+    const m = municipalityById(id);
+    return { countyId: m.countyId, municipality: m.name };
+  }
+  return {};
 }
 
 function App() {
@@ -28,7 +44,10 @@ function App() {
   const [flash, setFlash] = useState(null);
 
   useEffect(() => {
-    const onHashChange = () => setRoute(readRoute() || (signedIn ? 'dagbok' : 'oversikt'));
+    const onHashChange = () => {
+      setRoute(readRoute() || (signedIn ? 'dagbok' : 'oversikt'));
+      window.scrollTo(0, 0);
+    };
     window.addEventListener('hashchange', onHashChange);
     return () => window.removeEventListener('hashchange', onHashChange);
   }, [signedIn]);
@@ -78,8 +97,9 @@ function App() {
   if (route === 'logg-inn' && signedIn) effectiveRoute = 'dagbok';
   if (route === 'kvittering' && !receipt) effectiveRoute = signedIn ? 'dagbok' : 'oversikt';
 
+  const routeBase = effectiveRoute.split('/')[0];
   let screen;
-  switch (effectiveRoute) {
+  switch (routeBase) {
     case 'logg-inn':
       screen = h(SignInScreen, { intent: signInIntent, onSignIn: completeSignIn, onCancel: () => navigate(receipt && signInIntent === 'attach' ? 'kvittering' : 'oversikt') });
       break;
@@ -102,6 +122,8 @@ function App() {
       break;
     default:
       screen = h(OverviewScreen, {
+        ...areaOf(effectiveRoute),
+        onNavigate: navigate,
         reports: publicReports,
         today,
         signedIn,
@@ -115,7 +137,7 @@ function App() {
     'div',
     { className: 'app' },
     h(PrototypeRibbon),
-    h(AppHeader, { signedIn, active: effectiveRoute, onNavigate: navigate, onHome: () => navigate(signedIn ? 'dagbok' : 'oversikt'), onSignIn: () => startSignIn('login'), onSignOut: signOut }),
+    h(AppHeader, { signedIn, active: ['fylke', 'kommune'].includes(routeBase) ? 'oversikt' : routeBase, onNavigate: navigate, onHome: () => navigate(signedIn ? 'dagbok' : 'oversikt'), onSignIn: () => startSignIn('login'), onSignOut: signOut }),
     h('main', { id: 'main', className: 'app__main' }, screen),
     h(AppFooter),
   );
