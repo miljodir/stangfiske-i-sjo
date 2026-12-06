@@ -9,11 +9,11 @@ const { SignInScreen } = require('./screens/SignIn');
 const { DiaryScreen } = require('./screens/Diary');
 const { ReportScreen } = require('./screens/Report');
 const { ReceiptScreen } = require('./screens/Receipt');
-const { HomeScreen, ReportChoiceScreen } = require('./screens/Home');
+const { HomeScreen } = require('./screens/Home');
 
 const { countyById, municipalityById } = require('./data/geography');
 
-const ROUTES = ['forside', 'oversikt', 'dagbok', 'logg-inn', 'rapporter', 'rapporter-valg', 'kvittering', 'endre'];
+const ROUTES = ['forside', 'oversikt', 'dagbok', 'logg-inn', 'rapporter', 'kvittering', 'endre'];
 
 // Områdesider for fangsttall: #/fylke/<id> og #/kommune/<id>.
 function readRoute() {
@@ -134,7 +134,6 @@ function App() {
   let effectiveRoute = route;
   if (route === 'dagbok' && !signedIn) effectiveRoute = 'forside';
   if (route === 'logg-inn' && signedIn) effectiveRoute = 'dagbok';
-  if (route === 'rapporter-valg' && signedIn) effectiveRoute = 'rapporter';
   if (route === 'kvittering' && !receipt) effectiveRoute = signedIn ? 'dagbok' : 'forside';
   if (route === 'endre' && !editing) effectiveRoute = signedIn ? 'dagbok' : 'forside';
 
@@ -183,18 +182,10 @@ function App() {
     case 'forside':
       screen = h(HomeScreen, {
         signedIn,
-        onSignInAndReport: () => startSignIn('report'),
-        onReportWithoutSignIn: () => navigate('rapporter'),
         onReport: () => navigate('rapporter'),
+        onSignIn: () => startSignIn('login'),
+        onShowDiary: () => navigate('dagbok'),
         onShowCounts: () => navigate('oversikt'),
-      });
-      break;
-    case 'rapporter-valg':
-      screen = h(ReportChoiceScreen, {
-        signedIn,
-        onSignInAndReport: () => startSignIn('report'),
-        onReportWithoutSignIn: () => navigate('rapporter'),
-        onReport: () => navigate('rapporter'),
       });
       break;
     default:
@@ -218,7 +209,7 @@ function App() {
         signedIn,
         onNavigate: navigate,
         onHome: () => navigate('forside'),
-        onReport: () => navigate(signedIn ? 'rapporter' : 'rapporter-valg'),
+        onReport: () => navigate('rapporter'),
         onSignIn: () => startSignIn('login'),
         onSignOut: signOut,
       }),

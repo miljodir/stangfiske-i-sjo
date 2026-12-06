@@ -48,7 +48,6 @@ Fontene Sofia Pro og Open Sans ligger lokalt i [src/fonts/](src/fonts/), så sid
 
 - Hvordan små tall skal vises offentlig, og hvilken grense som skal gjelde. Dette er ikke avklart med personvernombudet.
 - Autoritativ liste over kystkommuner.
-- Foreløpig artsliste.
 - Innloggingsløsning, backend og byggeverktøy.
 
 Hele listen står i [docs/prototype.md](docs/prototype.md).

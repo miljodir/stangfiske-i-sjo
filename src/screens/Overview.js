@@ -12,7 +12,7 @@ const {
   MdPagination,
 } = require('@miljodirektoratet/md-react');
 const { COUNTIES, countyById } = require('../data/geography');
-const { SPECIES, SPECIES_LIST_IS_PROVISIONAL, speciesById } = require('../data/species');
+const { SPECIES, speciesById } = require('../data/species');
 const { filterReports, summarize, summarizeByCounty, summarizeCountyMunicipalities, COUNTY_COLUMNS } = require('../data/stats');
 const { PROPOSED_MIN_REPORTS_PREVIEW } = require('../data/privacy');
 const { Section, Breadcrumbs } = require('../components/Layout');
@@ -183,13 +183,12 @@ function OverviewScreen({ reports, today, countyId, municipality, onNavigate }) 
       h(
         'div',
         { className: 'hero__info' },
-        h('h2', null, 'Om fangstrapportering i sjø'),
+        h('h2', null, 'Om fangsttallene'),
         h(
           'p',
           null,
-          'Rapporter laks, sjøaure, sjørøye, regnbueørret og pukkellaks du har fått på stang i sjøen. Tallene viser bare det som er rapportert. I prototypen er alle tall syntetiske.',
+          'Her kan du se rapportert fangst av laks, sjøørret, sjørøye, regnbueørret og pukkellaks fra fiske med stang eller håndsnøre i sjøen, for Norge, fylker og kommuner. Tallene viser bare det som er rapportert. I prototypen er alle tall syntetiske.',
         ),
-        h(MdLink, { onClick: () => document.getElementById('personvern')?.scrollIntoView({ behavior: 'smooth' }) }, 'Les mer om små tall og personvern'),
       ),
       (map.example || mapCredit) &&
         h(
@@ -288,7 +287,6 @@ function OverviewScreen({ reports, today, countyId, municipality, onNavigate }) 
             h(MdPagination, { className: 'chart-card__pagination', totalPages, currentPage, onPageChange: setPage }),
             municipalities.some((m) => !m.columns) && h('p', { className: 'caveat' }, 'Tomme rader betyr at kommunen ikke har rapporter i valgt år.'),
           ),
-        SPECIES_LIST_IS_PROVISIONAL && h('p', { className: 'caveat' }, 'Artslisten er foreløpig og ikke faglig bekreftet.'),
       ),
 
     h(

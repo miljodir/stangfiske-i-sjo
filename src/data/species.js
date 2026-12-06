@@ -1,12 +1,11 @@
 'use strict';
 
-// FORELØPIG ARTSLISTE: ikke faglig bekreftet. Juster listen her; resten av
-// prototypen leser arter, rekkefølge og samlet registrering fra denne filen.
-const SPECIES_LIST_IS_PROVISIONAL = true;
+// Artslisten er faglig bekreftet. Resten av prototypen leser arter, rekkefølge
+// og samlet registrering fra denne filen.
 
 const SPECIES = [
   { id: 'laks', name: 'Laks' },
-  { id: 'sjoaure', name: 'Sjøaure' },
+  { id: 'sjoaure', name: 'Sjøørret' },
   { id: 'sjoroye', name: 'Sjørøye' },
   // alwaysKept: skal alltid avlives, så skjemaet spør ikke om avlivet/gjenutsatt (brukerens beslutning 06.12.2026).
   { id: 'regnbueorret', name: 'Regnbueørret', alwaysKept: true },
@@ -53,4 +52,4 @@ function platformText(value) {
   return platform ? platform.text : value;
 }
 
-module.exports = { SPECIES, SPECIES_LIST_IS_PROVISIONAL, GEAR, PLATFORMS, speciesById, isAlwaysKept, gearText, platformText, fishingSentence };
+module.exports = { SPECIES, GEAR, PLATFORMS, speciesById, isAlwaysKept, gearText, platformText, fishingSentence };
