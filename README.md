@@ -29,6 +29,10 @@ node scripts/serve.mjs
 
 Åpne <http://localhost:5173>. Serveren bygger på nytt ved endringer i `src/`. For bare å bygge til `dist/`: `node scripts/build.mjs`.
 
+### Delt forhåndsvisning (privat)
+
+Ved hver push til `main` bygges prototypen og publiseres til privat GitHub Pages (`.github/workflows/pages.yml`): <https://symmetrical-adventure-2mwk3vw.pages.github.io/>. Bare innloggede brukere med lesetilgang til repoet kan åpne siden. Publiseringen stanses hvis Pages-siden ikke er satt til privat.
+
 ## Pakker
 
 Prototypen bruker Miljødirektoratets offisielle [`@miljodirektoratet/md-react` og `@miljodirektoratet/md-css`](https://github.com/miljodir/md-components), sammen med React og React DOM. Avhengighetene installeres fra låsefilen med `npm ci`.
