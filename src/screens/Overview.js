@@ -8,8 +8,6 @@ const {
   MdToggle,
   MdButton,
   MdLink,
-  MdIconPerson,
-  MdIconAdd,
   MdIconDownload,
   MdPagination,
 } = require('@miljodirektoratet/md-react');
@@ -36,7 +34,7 @@ const EMPTY = '';
 
 // Én skjerm for tre nivåer: Norge (#/oversikt), fylke (#/fylke/<id>) og kystkommune (#/kommune/<id>).
 // Kystkommune i sjø tilsvarer elv/vassdrag i elvedesignet.
-function OverviewScreen({ reports, today, signedIn, countyId, municipality, onNavigate, onSignInAndReport, onReportWithoutSignIn, onReport }) {
+function OverviewScreen({ reports, today, countyId, municipality, onNavigate }) {
   const thisYear = today.getFullYear();
   const [year, setYear] = useState(String(thisYear));
   const [species, setSpecies] = useState(ALL);
@@ -165,14 +163,23 @@ function OverviewScreen({ reports, today, signedIn, countyId, municipality, onNa
     ...(municipality ? [{ label: municipality }] : []),
   ];
 
+  // Kartbakgrunn: Norgekart, Nordlandskart og Bodøkart (levert av brukeren 06.12.2026). Andre fylker og
+  // kommuner får Nordland- eller Bodøkartet som tydelig merket eksempel, ikke som riktig kart.
+  const map =
+    level === 'country'
+      ? { id: 'norge' }
+      : level === 'county'
+        ? { id: 'nordland', example: county.id !== 'nordland' && 'Eksempelkart: viser Nordland, ikke valgt fylke.' }
+        : { id: 'bodo', example: municipality !== 'Bodø' && 'Eksempelkart: viser Bodø-området, ikke valgt kommune.' };
+  const mapCredit = 'Kart: Kartverket, Geovekst og Kommuner - Geodata AS';
+
   return h(
     'div',
     { className: 'screen screen--overview' },
     h(
       'div',
-      { className: 'hero' },
+      { className: `hero hero--map hero--map-${map.id}` },
       h('h1', { className: 'hero__title' }, areaName),
-      signedIn && h(MdButton, { className: 'hero__cta', leftIcon: h(MdIconAdd, { 'aria-hidden': true }), onClick: onReport }, 'Rapporter fangst'),
       h(
         'div',
         { className: 'hero__info' },
@@ -180,26 +187,18 @@ function OverviewScreen({ reports, today, signedIn, countyId, municipality, onNa
         h(
           'p',
           null,
-          'Rapporter laks, sjøaure, sjørøye og pukkellaks du har fått på stang i sjøen. Tallene viser bare det som er rapportert. I prototypen er alle tall syntetiske.',
+          'Rapporter laks, sjøaure, sjørøye, regnbueørret og pukkellaks du har fått på stang i sjøen. Tallene viser bare det som er rapportert. I prototypen er alle tall syntetiske.',
         ),
         h(MdLink, { onClick: () => document.getElementById('personvern')?.scrollIntoView({ behavior: 'smooth' }) }, 'Les mer om små tall og personvern'),
       ),
-    ),
-
-    !signedIn &&
-      level === 'country' &&
-      h(
-        'div',
-        { className: 'routes' },
-        h('h2', null, 'Fikk du fisk i sjøen?'),
-        h('p', null, 'Logg inn for å lagre fangsten i fangstdagboken (simulert innlogging), eller rapporter uten å logge inn. Du kan lagre rapporten i en fangstdagbok etterpå.'),
+      (map.example || mapCredit) &&
         h(
           'div',
-          { className: 'routes__actions' },
-          h(MdButton, { leftIcon: h(MdIconPerson, { 'aria-hidden': true }), onClick: onSignInAndReport }, 'Logg inn og rapporter'),
-          h(MdButton, { theme: 'secondary', onClick: onReportWithoutSignIn }, 'Rapporter uten å logge inn'),
+          { className: 'hero__map-notes' },
+          map.example && h('p', { className: 'hero__map-example' }, map.example),
+          mapCredit && h('p', { className: 'hero__map-credit' }, mapCredit),
         ),
-      ),
+    ),
 
     h(Breadcrumbs, { items: breadcrumbs }),
 

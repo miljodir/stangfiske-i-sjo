@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" width="600" height="400" role="img" aria-label="Syntetisk eksempelbilde: tegnet fisk">
+  <!-- Syntetisk tegning laget for prototypen. Ikke et fotografi og ikke en ekte fangst. -->
+  <rect width="600" height="400" fill="#e3ecea"/>
+  <path d="M0 300c60 0 60-14 120-14s60 14 120 14 60-14 120-14 60 14 120 14 60-14 120-14v114H0z" fill="#c9dbd8"/>
+  <g transform="translate(300 190)">
+    <path d="M-190 0c40-62 150-86 250-60 40 10 78 32 100 60-22 28-60 50-100 60-100 26-210 2-250-60z" fill="#7c9290"/>
+    <path d="M-190 0c40-62 150-86 250-60 40 10 78 32 100 60H-190z" fill="#5d7472"/>
+    <path d="M160 0l70-58c-8 38-8 78 0 116z" fill="#5d7472"/>
+    <path d="M-40-66l40-44 30 50z" fill="#5d7472"/>
+    <circle cx="-140" cy="-12" r="9" fill="#fff"/>
+    <circle cx="-138" cy="-12" r="4.5" fill="#1d2b2a"/>
+    <g fill="#3e5250" opacity=".6"><circle cx="-60" cy="-30" r="4"/><circle cx="-20" cy="-40" r="4"/><circle cx="20" cy="-28" r="4"/><circle cx="60" cy="-36" r="4"/><circle cx="-40" cy="-12" r="3.5"/><circle cx="40" cy="-14" r="3.5"/></g>
+  </g>
+  <rect x="20" y="20" width="300" height="40" fill="#fff" opacity=".9"/>
+  <text x="34" y="47" font-family="Open Sans, Arial, sans-serif" font-size="20" font-weight="700" fill="#1d2b2a">SYNTETISK EKSEMPELBILDE</text>
+</svg>

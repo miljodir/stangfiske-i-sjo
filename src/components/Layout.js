@@ -1,7 +1,17 @@
 'use strict';
 
 const { h } = require('../h');
-const { MdLink, MdIconHome, MdIconBarChart, MdIconPerson } = require('@miljodirektoratet/md-react');
+const {
+  MdButton,
+  MdIconButton,
+  MdMenu,
+  MdBurgerMenuIcon,
+  MdIconAdd,
+  MdIconHome,
+  MdIconBarChart,
+  MdIconDescription,
+  MdIconPerson,
+} = require('@miljodirektoratet/md-react');
 
 function PrototypeRibbon() {
   return h(
@@ -12,14 +22,8 @@ function PrototypeRibbon() {
   );
 }
 
-// Tekstbasert plassholder for logoen; offisiell logofil finnes ikke i komponentbiblioteket.
 function LogoMark() {
-  return h(
-    'span',
-    { className: 'logo', 'aria-hidden': 'true' },
-    h('span', { className: 'logo__mark' }, 'M'),
-    h('span', { className: 'logo__text' }, 'Miljø-', h('br'), 'direktoratet'),
-  );
+  return h('img', { className: 'logo', src: 'assets/mdir-logo.png', alt: 'Miljødirektoratet', width: 311, height: 92 });
 }
 
 function AppFooter() {
@@ -32,34 +36,46 @@ function AppFooter() {
   );
 }
 
-function AppHeader({ signedIn, active, onNavigate, onHome, onSignIn, onSignOut }) {
+// Topplinjen har «Rapporter fangst» på alle sider og en meny for navigasjon og innlogging.
+function AppHeader({ signedIn, onNavigate, onHome, onReport, onSignIn, onSignOut }) {
+  const items = [
+    { id: 'forside', label: 'Forside', icon: h(MdIconHome), onClick: onHome },
+    { id: 'oversikt', label: 'Fangsttall', icon: h(MdIconBarChart), onClick: () => onNavigate('oversikt') },
+    signedIn && { id: 'dagbok', label: 'Min fangstdagbok', icon: h(MdIconDescription), onClick: () => onNavigate('dagbok') },
+  ].filter(Boolean);
+  const account = signedIn
+    ? { id: 'konto', heading: 'Testfisker (syntetisk profil)', items: [{ id: 'logg-ut', label: 'Logg ut', onClick: onSignOut }] }
+    : { id: 'konto', items: [{ id: 'logg-inn', label: 'Logg inn', icon: h(MdIconPerson), onClick: onSignIn }] };
+  if (!signedIn) items.push({ id: 'dagbok', label: 'Min fangstdagbok', icon: h(MdIconDescription), onClick: onSignIn });
   return h(
     'header',
     { className: 'app-header' },
     h(
       'div',
       { className: 'app-header__bar' },
-    h(
-      'button',
-      { type: 'button', className: 'app-header__brand', onClick: onHome, 'aria-label': 'Stangfiske i sjø, Miljødirektoratet – til forsiden' },
-      h(LogoMark),
-      h('span', { className: 'app-header__divider', 'aria-hidden': 'true' }),
-      h('span', { className: 'app-header__title' }, 'Stangfiske i sjø'),
-    ),
-    signedIn
-      ? h(
-          'div',
-          { className: 'app-header__actions' },
-          h('span', { className: 'app-header__profile', title: 'Syntetisk testprofil' }, h(MdIconPerson, { 'aria-hidden': true }), 'Testfisker'),
-          h(MdLink, { onClick: onSignOut, className: 'app-header__link' }, 'Logg ut'),
-        )
-      : h(
-          MdLink,
-          { onClick: onSignIn, className: 'app-header__link', icon: h(MdIconPerson, { 'aria-hidden': true }) },
-          'Logg inn',
+      h(
+        'button',
+        { type: 'button', className: 'app-header__brand', onClick: onHome, 'aria-label': 'Stangfiske i sjø, Miljødirektoratet – til forsiden' },
+        h(LogoMark),
+        h('span', { className: 'app-header__divider', 'aria-hidden': 'true' }),
+        h('span', { className: 'app-header__title' }, 'Stangfiske i sjø'),
+      ),
+      h(
+        'div',
+        { className: 'app-header__actions' },
+        h(
+          MdButton,
+          { mode: 'small', className: 'app-header__report', leftIcon: h(MdIconAdd, { 'aria-hidden': true }), onClick: onReport, 'aria-label': 'Rapporter fangst' },
+          h('span', { className: 'app-header__report-label' }, 'Rapporter fangst'),
         ),
+        h(MdMenu, {
+          placement: 'bottom-end',
+          showDividers: true,
+          trigger: h(MdIconButton, { theme: 'plain', label: 'Meny', className: 'app-header__menu' }, h(MdBurgerMenuIcon)),
+          groups: [{ id: 'sider', items }, account],
+        }),
+      ),
     ),
-    signedIn && h(MainNav, { active, onNavigate }),
   );
 }
 
@@ -85,33 +101,6 @@ function Breadcrumbs({ items }) {
   );
 }
 
-// Innlogget navigasjon, tilpasset fra elvedesignets «Min rapportering» og pilleknappen «Fangsttall».
-const NAV_ITEMS = [
-  { route: 'dagbok', label: 'Fangstdagbok', Icon: MdIconHome },
-  { route: 'oversikt', label: 'Fangsttall', Icon: MdIconBarChart },
-];
-
-function MainNav({ active, onNavigate }) {
-  return h(
-    'nav',
-    { className: 'main-nav', 'aria-label': 'Hovedmeny' },
-    NAV_ITEMS.map(({ route, label, Icon }) =>
-      h(
-        'button',
-        {
-          key: route,
-          type: 'button',
-          className: `main-nav__pill${active === route ? ' main-nav__pill--active' : ''}`,
-          'aria-current': active === route ? 'page' : undefined,
-          onClick: () => onNavigate(route),
-        },
-        h(Icon, { 'aria-hidden': true }),
-        label,
-      ),
-    ),
-  );
-}
-
 function ScreenHeading({ eyebrow, title, intro }) {
   return h(
     'div',
@@ -132,4 +121,4 @@ function Section({ title, action, children, className = '', id }) {
   );
 }
 
-module.exports = { PrototypeRibbon, AppHeader, AppFooter, Breadcrumbs, MainNav, ScreenHeading, Section };
+module.exports = { PrototypeRibbon, AppHeader, AppFooter, Breadcrumbs, ScreenHeading, Section };
