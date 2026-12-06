@@ -1152,8 +1152,13 @@ p {
   line-height: 1.5;
 }
 
+/* 40 px mellom hovedseksjonene; innledningen og bildet holdes sammen med 24 px. */
+.screen--home {
+  gap: var(--md-spacing-40);
+}
+
 .home-figure {
-  margin: 0;
+  margin: calc(var(--md-spacing-24) - var(--md-spacing-40)) 0 0;
 }
 
 .home-figure img {
