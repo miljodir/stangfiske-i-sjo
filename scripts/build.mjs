@@ -81,6 +81,8 @@ export function build({ nodeEnv = 'production' } = {}) {
     recursive: true,
     filter: (src) => !src.endsWith('.css'),
   });
+  fs.cpSync(path.join(root, 'src', 'maps'), path.join(outDir, 'maps'), { recursive: true });
+  fs.cpSync(path.join(root, 'src', 'assets'), path.join(outDir, 'assets'), { recursive: true });
   const css =
     bundleCss(path.join(root, 'src', 'fonts', 'fonts.css')) +
     '\n' +

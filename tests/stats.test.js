@@ -62,3 +62,60 @@ test('fylkessummen for Nordland er summen av kommunene', () => {
     assert.equal(rows.reduce((sum, r) => sum + r.columns[key].count, 0), county[key].count);
   }
 });
+
+test('regnbueørret er rapporterbar og telles i egen kolonne og artsoversikt', () => {
+  const { summarize } = require('../src/data/stats');
+  assert.ok(SPECIES.some((s) => s.id === 'regnbueorret'));
+  const reports = [report(fish('regnbueorret', 1.8), fish('regnbueorret', 2.1, { kept: false }))];
+  assert.equal(summarizeColumns(reports).regnbueorret.count, 2);
+  assert.equal(summarizeColumns(reports, { species: 'regnbueorret', outcome: 'gjenutsatt' }).regnbueorret.count, 1);
+  const bySpecies = summarize(reports).bySpecies.regnbueorret;
+  assert.deepEqual([bySpecies.keptCount, bySpecies.releasedCount], [1, 1]);
+});
+
+test('lengde sendes bare for enkeltfisk, ikke som gruppelengde', () => {
+  const { catchLengthCm } = require('../src/data/catchRecord');
+  assert.equal(catchLengthCm({ grouped: false, length: '72,5' }), 72.5);
+  assert.equal(catchLengthCm({ grouped: false, length: '' }), undefined);
+  assert.equal(catchLengthCm({ grouped: true, length: '72' }), undefined);
+});
+
+test('pukkellaks og regnbueørret er alltid avlivet, også i syntetiske data', () => {
+  const ids = SPECIES.filter((s) => s.alwaysKept).map((s) => s.id).sort();
+  assert.deepEqual(ids, ['pukkellaks', 'regnbueorret']);
+  const today = new Date(2026, 11, 6);
+  const { createExampleReport } = require('../src/data/synthetic');
+  const reports = [...createPublicReports(today), ...createProfileReports(today)];
+  if (createExampleReport) reports.push(createExampleReport(today));
+  const catches = reports.flatMap((r) => r.catches).filter((c) => ids.includes(c.species));
+  assert.ok(catches.some((c) => c.species === 'regnbueorret'));
+  assert.ok(catches.every((c) => c.kept));
+});
+
+test('lagret rapport kan åpnes for endring med alle felt utfylt', () => {
+  const { formFromReport, validateCatch, validateTrip } = require('../src/screens/Report');
+  const example = createProfileReports(new Date()).find((r) => r.example);
+  const { trip, catches } = formFromReport(example);
+  assert.equal(trip.municipality, example.municipality);
+  assert.equal(catches.length, example.catches.length);
+  assert.deepEqual(validateTrip(trip, new Date()), {});
+  catches.forEach((c, i) => {
+    const original = example.catches[i];
+    assert.deepEqual(validateCatch(c), {});
+    assert.equal(c.grouped, original.count > 1);
+    if (original.count > 1) assert.equal(c.length, '');
+    if (SPECIES.find((s) => s.id === original.species).alwaysKept) assert.equal(c.outcome, '');
+    assert.notEqual(c.photos, original.photos);
+    assert.deepEqual(c.photos, original.photos || []);
+  });
+});
+
+test('fangstlinjen viser art og status til venstre og lengde, vekt til høyre', () => {
+  const { catchTerm, catchValue } = require('../src/screens/Diary');
+  assert.equal(catchTerm({ species: 'laks', count: 1, kept: true }), 'Laks (avlivet)');
+  assert.equal(catchValue({ species: 'laks', count: 1, weightKg: 4.2, lengthCm: 74 }), '74 cm, 4,2 kg');
+  assert.equal(catchValue({ species: 'laks', count: 1, weightKg: 4.2 }), '4,2 kg');
+  assert.equal(catchTerm({ species: 'pukkellaks', count: 3, kept: true }), '3 pukkellaks');
+  assert.equal(catchValue({ species: 'pukkellaks', count: 3, weightKg: 5.4 }), 'samlet 5,4 kg');
+  assert.equal(catchTerm({ species: 'regnbueorret', count: 1, kept: true }), 'Regnbueørret');
+});

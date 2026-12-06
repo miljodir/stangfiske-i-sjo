@@ -95,35 +95,17 @@ p {
   padding: 0;
   cursor: pointer;
   text-align: left;
-  color: inherit;
+  /* Tjenestenavnet er knappetekst og står i primær tekstfarge. Logoen er et bilde og er uendret. */
+  color: var(--md-color-text-primary);
   font: inherit;
 }
 
-/* Tekstbasert plassholder for logoen; offisiell logofil finnes ikke i komponentbiblioteket. */
+/* Logoen skaleres proporsjonalt etter høyden. */
 .logo {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--md-spacing-8);
-  color: var(--md-color-primary-100);
-}
-
-.logo__mark {
-  display: grid;
-  place-items: center;
-  width: 2rem;
-  height: 2rem;
-  background: var(--md-color-primary-100);
-  color: var(--md-color-text-inverted);
-  font-family: var(--md-typography-family-heading);
-  font-size: 1.125rem;
-  line-height: 1;
-}
-
-.logo__text {
-  font-family: var(--md-typography-family-heading);
-  font-size: 0.6875rem;
-  font-weight: 700;
-  line-height: 1.15;
+  display: block;
+  flex-shrink: 0;
+  height: 2.25rem;
+  width: auto;
 }
 
 .app-header__divider {
@@ -140,7 +122,7 @@ p {
   line-height: 1.2;
 }
 
-/* Smal skjerm: tjenestenavnet får brytes og krympe, så det ikke overlapper «Logg inn». */
+/* Smal skjerm: tjenestenavnet får brytes og krympe, så det ikke overlapper knappene. */
 @media (max-width: 29.99rem) {
   .app-header__bar {
     gap: var(--md-spacing-8);
@@ -149,6 +131,10 @@ p {
   .app-header__brand {
     gap: var(--md-spacing-8);
     flex: 1 1 auto;
+  }
+
+  .logo {
+    height: 1.75rem;
   }
 
   .app-header__title {
@@ -165,68 +151,39 @@ p {
   gap: var(--md-spacing-12);
 }
 
-.app-header__link {
+.app-header__report {
   white-space: nowrap;
-  font-size: var(--md-typography-size-14);
 }
 
-.app-header__profile {
-  display: none;
-  align-items: center;
-  gap: var(--md-spacing-4);
-  font-size: var(--md-typography-size-14);
-}
-
-.app-header__profile svg {
-  width: 1.25rem;
-  height: 1.25rem;
-}
-
-@media (min-width: 40rem) {
-  .app-header__profile {
-    display: inline-flex;
-  }
-}
-
-/* Innlogget hovedmeny som pilleknapper (jf. NavBarButton i elvedesignet) */
-
-.main-nav {
-  display: flex;
-  gap: var(--md-spacing-8);
-  padding: 0 var(--md-spacing-16) var(--md-spacing-12);
-  overflow-x: auto;
-}
-
-.main-nav__pill {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--md-spacing-8);
-  min-height: 2.5rem;
-  padding: var(--md-spacing-4) var(--md-spacing-16);
-  border: 1px solid var(--md-color-primary-100);
-  border-radius: 999px;
-  background: var(--md-color-surface-white);
+.app-header__menu {
   color: var(--md-color-primary-100);
-  font: inherit;
-  font-size: var(--md-typography-size-14);
-  white-space: nowrap;
-  cursor: pointer;
 }
 
-.main-nav__pill svg {
-  width: 1.125rem;
-  height: 1.125rem;
-}
+/* Smal skjerm: bare ikonet på «Rapporter fangst»; knappen har fortsatt tilgjengelig navn. */
+@media (max-width: 29.99rem) {
+  .app-header__actions {
+    gap: var(--md-spacing-4);
+  }
 
-.main-nav__pill--active {
-  background: var(--md-color-primary-100);
-  color: var(--md-color-text-inverted);
-  font-weight: 600;
-}
+  .app-header__report {
+    justify-content: center;
+    width: 2.5rem;
+    padding-inline: 0;
+  }
 
-.main-nav__pill:focus-visible {
-  outline: 2px solid var(--md-color-primary-100);
-  outline-offset: 2px;
+  .app-header__report .md-button__leftIcon {
+    margin: 0;
+  }
+
+  .app-header__report-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
 }
 
 /* Skjermer og seksjoner */
@@ -246,7 +203,7 @@ p {
 
 .screen-heading__intro,
 .step-intro {
-  color: var(--md-color-text-secondary);
+  color: var(--md-color-text-primary);
 }
 
 .section {
@@ -270,11 +227,11 @@ p {
 
 .caveat {
   font-size: 0.8125rem;
-  color: var(--md-color-text-secondary);
+  color: var(--md-color-text-primary);
 }
 
 .empty {
-  color: var(--md-color-text-secondary);
+  color: var(--md-color-text-primary);
 }
 
 .link-button {
@@ -311,8 +268,9 @@ p {
   gap: var(--md-spacing-16);
 }
 
+/* Dagbokoverskriften står mot hvit bakgrunn, ikke grønn som områdesidene. */
 .diary-hero {
-  background: var(--md-color-surface-primary);
+  background: var(--md-color-background-primary);
 }
 
 /* Lys, avdempet sjøflate i stedet for kartet i elvedesignet. */
@@ -328,14 +286,55 @@ p {
   color: var(--md-color-primary-100);
 }
 
-.app .hero__title {
-  font-size: 2.25rem;
+/* Kartbakgrunn i toppfeltet (jf. elvedesignets fylkesside). Et lyst slør holder tittel og tekst lesbare. */
+.hero--map {
+  background-color: var(--md-color-green-1);
+  background-size: cover;
+  background-repeat: no-repeat;
+}
+
+.hero--map-norge {
+  background-image: url('maps/norge.jpg');
+  background-position: 42% 30%;
+}
+
+.hero--map-nordland {
+  background-image: linear-gradient(rgba(255, 255, 255, 0.4), rgba(255, 255, 255, 0.4)), url('maps/nordland.jpg');
+  background-position: center, 50% 50%;
+}
+
+.hero--map-bodo {
+  background-image: linear-gradient(rgba(255, 255, 255, 0.4), rgba(255, 255, 255, 0.4)), url('maps/bodo.jpg');
+  background-position: center, 45% 55%;
+}
+
+.hero__map-notes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--md-spacing-4) var(--md-spacing-12);
+  font-size: var(--md-typography-size-12);
+  line-height: 1.4;
   color: var(--md-color-text-primary);
 }
 
-.hero__cta,
-.diary-hero__cta {
-  align-self: flex-start;
+.hero__map-notes p {
+  margin: 0;
+  padding: var(--md-spacing-2) var(--md-spacing-8);
+  background: rgba(255, 255, 255, 0.85);
+}
+
+.hero__map-example {
+  font-weight: 600;
+}
+
+.hero__map-credit {
+  margin-left: auto !important;
+}
+
+.app .hero__title {
+  font-size: 2.25rem;
+  color: var(--md-color-text-primary);
 }
 
 .hero__info {
@@ -351,13 +350,6 @@ p {
   font-size: 1.125rem;
 }
 
-.routes {
-  display: flex;
-  flex-direction: column;
-  gap: var(--md-spacing-12);
-}
-
-.routes__actions,
 .form-actions {
   display: flex;
   flex-wrap: wrap;
@@ -379,7 +371,7 @@ p {
 .breadcrumbs li + li::before {
   content: '/';
   margin-right: var(--md-spacing-4);
-  color: var(--md-color-text-secondary);
+  color: var(--md-color-text-primary);
 }
 
 /* Filtre: fire enkle nedtrekkslister, festet øverst ved rulling */
@@ -511,6 +503,13 @@ p {
   margin-left: auto;
 }
 
+/* Nedlasting er ikke tilbudt på smal skjerm. */
+@media (max-width: 29.99rem) {
+  .chart-card__csv {
+    display: none;
+  }
+}
+
 .app .chart-card__title {
   font-size: 1.125rem;
 }
@@ -579,7 +578,12 @@ p {
   --released: var(--md-color-attention-error-2);
 }
 
-/* Pukkellaks har én oppføring i fargeforklaringen, så hele stolpen får samme farge. */
+.species-color--regnbueorret {
+  --kept: var(--md-color-attention-info-6);
+  --released: var(--md-color-attention-info-6);
+}
+
+/* Arter som alltid avlives (pukkellaks, regnbueørret) har én oppføring i fargeforklaringen, så hele stolpen får samme farge. */
 .species-color--pukkellaks {
   --kept: var(--md-color-grey-6);
   --released: var(--md-color-grey-6);
@@ -795,7 +799,7 @@ p {
 
 .data-table td.data-table__masked {
   text-align: left;
-  color: var(--md-color-text-secondary);
+  color: var(--md-color-text-primary);
   font-style: italic;
 }
 
@@ -879,55 +883,55 @@ p {
   font-weight: 600;
 }
 
-.report-card__place {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  font-size: 0.875rem;
-  color: var(--md-color-text-secondary);
+
+.catch-list .md-description-list-item {
+  /* Art og status til venstre, lengde og vekt høyrejustert, også på mobil. */
+  flex-direction: row;
+  align-items: baseline;
+  padding: var(--md-spacing-8) 0;
+  background: transparent;
+  border-bottom: 1px solid var(--md-color-border-secondary);
 }
 
-.report-card__place svg {
-  width: 1rem;
-  height: 1rem;
+.catch-list .md-description-list-item:first-child {
+  border-top: 1px solid var(--md-color-border-secondary);
 }
 
-.report-card__catches {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--md-spacing-4);
+.catch-list .md-description-list-item-label {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-weight: var(--md-typography-weight-regular);
 }
 
-.catch-line {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: var(--md-spacing-8);
-}
-
-.catch-pill {
-  font-size: 0.75rem;
-  padding: 2px var(--md-spacing-8);
-  border-radius: 999px;
+.catch-list .md-description-list-item-description {
+  flex: 0 0 auto;
+  justify-content: flex-end;
+  text-align: right;
   white-space: nowrap;
 }
 
-.catch-pill--kept {
-  background: var(--md-color-primary-100);
-  color: var(--md-color-text-inverted);
+.catch-list--wrap .md-description-list-item-label {
+  flex: 0 0 auto;
 }
 
-.catch-pill--released {
-  background: var(--md-color-primary-20);
-  color: var(--md-color-primary-160, var(--md-color-text-primary));
+.catch-list--wrap .md-description-list-item-description {
+  flex: 1 1 auto;
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .report-card__meta {
   font-size: 0.8125rem;
-  color: var(--md-color-text-secondary);
+  color: var(--md-color-text-primary);
+}
+
+/* Stedsikonet står inne i teksten («[ikon] Alstahaug. Fisket fra båt …») og følger linjen ved bryting. */
+.report-card__meta svg {
+  width: 1rem;
+  height: 1rem;
+  margin-right: 2px;
+  vertical-align: -0.2em;
 }
 
 /* Rapporteringsflyt */
@@ -941,7 +945,7 @@ p {
 }
 
 .report-top__context {
-  color: var(--md-color-text-secondary);
+  color: var(--md-color-text-primary);
   text-align: right;
 }
 
@@ -953,49 +957,33 @@ p {
   text-align: center;
 }
 
-.report-heading h1 {
+.report-heading__sub {
+  margin: 0;
+  font-size: var(--md-typography-size-14);
+  color: var(--md-color-text-primary);
+}
+
+/* Offisiell MdStepper (loddrett). Handlingsknappene ligger i det aktive steget. */
+.report-stepper .md-stepper__step-content-children {
+  padding-bottom: var(--md-spacing-8);
+}
+
+.step-summary {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
   align-items: center;
+  justify-content: space-between;
   gap: var(--md-spacing-8);
 }
 
-.report-heading__sub {
-  color: var(--md-color-text-secondary);
-}
-
-.progress {
-  list-style: none;
+.step-summary p {
   margin: 0;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: var(--md-spacing-8);
 }
 
-.progress__step {
+.step-actions {
   display: flex;
-  flex-direction: column;
-  gap: var(--md-spacing-4);
-  font-size: 0.8125rem;
-  color: var(--md-color-text-secondary);
-}
-
-.progress__bar {
-  height: 4px;
-  border-radius: 999px;
-  background: var(--md-color-border-secondary);
-}
-
-.progress__step--done .progress__bar,
-.progress__step--active .progress__bar {
-  background: var(--md-color-primary-100);
-}
-
-.progress__step--active {
-  color: var(--md-color-text-primary);
-  font-weight: 600;
+  flex-wrap: wrap;
+  gap: var(--md-spacing-16);
 }
 
 .form-step {
@@ -1051,6 +1039,11 @@ p {
   gap: var(--md-spacing-12);
 }
 
+/* Enkeltfisk: Vekt og Lengde (valgfritt) side om side. */
+.field-row--equal {
+  grid-template-columns: 1fr 1fr;
+}
+
 .summary-card {
   border: 1px solid var(--md-color-border-secondary);
   padding: var(--md-spacing-16);
@@ -1063,39 +1056,6 @@ p {
   display: flex;
   justify-content: space-between;
   align-items: center;
-}
-
-.summary-catches {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.summary-catches li {
-  display: flex;
-  flex-direction: column;
-  padding: var(--md-spacing-8) 0;
-  border-bottom: 1px solid var(--md-color-border-secondary);
-}
-
-.summary-catches li span:last-child {
-  font-size: 0.875rem;
-  color: var(--md-color-text-secondary);
-}
-
-.sticky-actions {
-  position: sticky;
-  bottom: 0;
-  margin: 0 calc(-1 * var(--md-spacing-16)) calc(-1 * var(--md-spacing-40));
-  padding: var(--md-spacing-12) var(--md-spacing-16) calc(var(--md-spacing-12) + env(safe-area-inset-bottom));
-  background: var(--md-color-surface-white);
-  border-top: 1px solid var(--md-color-border-secondary);
-}
-
-.sticky-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--md-spacing-8);
 }
 
 /* Kvittering og profil */
@@ -1155,7 +1115,7 @@ p {
 
 .profile-card__meta {
   font-size: 0.875rem;
-  color: var(--md-color-text-secondary);
+  color: var(--md-color-text-primary);
 }
 
 @media (min-width: 34rem) {
@@ -1167,4 +1127,225 @@ p {
     min-height: calc(100vh - 3rem);
     border: 1px solid var(--md-color-border-secondary);
   }
+}
+
+/* Forside etter oppgavemønsteret (jf. CITES): tittel, ingress, bilde og store valg. */
+
+.home-intro {
+  display: flex;
+  flex-direction: column;
+  gap: var(--md-spacing-8);
+}
+
+.home-intro__eyebrow,
+.home-intro__lead {
+  margin: 0;
+}
+
+.app .home-intro h1 {
+  margin: 0;
+  font-size: 2.25rem;
+  line-height: 1.15;
+}
+
+.home-intro__lead {
+  font-size: var(--md-typography-size-18);
+  line-height: 1.5;
+}
+
+.home-figure {
+  margin: 0;
+}
+
+.home-figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--md-radius-sm);
+}
+
+.home-figure figcaption {
+  margin-top: var(--md-spacing-8);
+  font-size: var(--md-typography-size-14);
+}
+
+.report-choices {
+  display: flex;
+  flex-direction: column;
+  gap: var(--md-spacing-16);
+}
+
+.report-choice {
+  border-color: var(--md-color-primary-100);
+  color: var(--md-color-primary-100);
+  text-align: left;
+}
+
+.report-choice--primary,
+.report-choice--primary:not(.md-tile--disabled):hover,
+.report-choice--primary:not(.md-tile--disabled):focus-visible {
+  background-color: var(--md-color-primary-100);
+  border-color: var(--md-color-primary-100);
+  color: var(--md-color-text-inverted);
+}
+
+.report-choice--primary:not(.md-tile--disabled):hover {
+  opacity: 0.92;
+}
+
+.home-counts {
+  margin: 0;
+}
+
+.report-choice .md-tile__content-icon,
+.report-choice:not(.md-tile--disabled):hover .md-tile__content-icon,
+.report-choice:not(.md-tile--disabled):focus-visible .md-tile__content-icon,
+.report-choice .md-tile__arrow {
+  color: inherit;
+}
+
+.report-choice .md-tile__content-icon,
+.report-choice .md-tile__content-icon > svg {
+  width: var(--md-size-32);
+  min-width: var(--md-size-32);
+  height: var(--md-size-32);
+}
+
+.report-choice .md-tile__content-description {
+  margin-top: var(--md-spacing-4);
+  font-size: var(--md-typography-size-14);
+}
+
+.report-choice:not(.report-choice--primary) {
+  background-color: var(--md-color-surface-white);
+  /* Knappetekst og ikon i primær tekstfarge; kanten er fortsatt grønn. */
+  color: var(--md-color-text-primary);
+}
+
+/* Ikonene i md-icons har ingen egen størrelse; gi dem samme størrelse som teksten i menyen. */
+.md-menu__item-icon svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+/* Bilde av fisk: ett valgfritt bilde per fisk, bare i nettleseren. */
+.photo-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--md-spacing-8);
+}
+
+.photo-field__label {
+  margin: 0;
+  font-weight: 600;
+}
+
+.photo-field__preview {
+  display: flex;
+  gap: var(--md-spacing-12);
+  align-items: flex-start;
+}
+
+.photo-field__preview img {
+  width: 6rem;
+  height: 4.5rem;
+  object-fit: cover;
+  border-radius: var(--md-radius-sm, 2px);
+}
+
+.photo-field__meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--md-spacing-4);
+  min-width: 0;
+}
+
+.photo-field__name {
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+
+.photo-field__fish {
+  font-weight: 600;
+}
+
+.summary-catches__photos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--md-spacing-8);
+}
+
+.summary-catches__photo {
+  width: 6rem;
+  height: 4.5rem;
+  margin-top: var(--md-spacing-8);
+  object-fit: cover;
+  border-radius: var(--md-radius-sm, 2px);
+}
+
+.report-card__date {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--md-spacing-8);
+}
+
+.report-card__comment {
+  margin: var(--md-spacing-8) 0;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.report-card__photos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+  gap: var(--md-spacing-12);
+}
+
+/* Tekst som ikke er lenke, og tekst på secondary-knapper, står i primær tekstfarge i stedet for grønn, i alle tilstander.
+   Ekte lenker, tertiærknapper og røde fareknapper beholder sin farge. Kanten på secondary-knapper er fortsatt grønn. */
+body .md-button--secondary:not(:disabled):not([disabled]),
+body .md-button--secondary:not(:disabled):not([disabled]) > .md-button__rightIcon,
+body .md-button--secondary:hover:not(:disabled):not([disabled]),
+body .md-button--secondary:focus-visible:not(:disabled):not([disabled]),
+body .md-button--secondary:active:not(:disabled):not([disabled]) {
+  color: var(--md-color-text-primary);
+}
+
+/* Tertiærknapper («Endre», «Fjern», «Fjern bilde») er handlinger og beholder designsystemets grønne farge. */
+
+.report-delete {
+  padding-top: var(--md-spacing-16);
+  border-top: 1px solid var(--md-color-border-secondary);
+}
+
+.modal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--md-spacing-12);
+}
+
+.catch-photo {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--md-spacing-4);
+}
+
+.catch-photo img {
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  border-radius: var(--md-radius-sm, 2px);
+}
+
+.catch-photo figcaption {
+  font-size: 0.8125rem;
+  color: var(--md-color-text-primary);
+}
+
+/* Vannrette radioknapper brytes til ny linje når de ikke får plass, f.eks. artsvalget på mobil. */
+.md-radiogroup__options:not(.md-radiogroup__options--vertical) {
+  flex-wrap: wrap;
+  row-gap: var(--md-spacing-12);
 }

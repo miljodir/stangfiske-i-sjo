@@ -44,6 +44,7 @@ const SYNTHETIC_WEIGHT = {
   laks: [1.5, 9],
   sjoaure: [0.3, 3.5],
   sjoroye: [0.3, 2.2],
+  regnbueorret: [0.5, 4],
   pukkellaks: [1, 2.6],
 };
 
@@ -62,7 +63,7 @@ function randomCatches(random, year, idPrefix) {
   const oddYear = year % 2 === 1; // Syntetisk: flere pukkellaks i oddetallsår.
   const roll = random();
   const species =
-    roll < (oddYear ? 0.3 : 0.05) ? 'pukkellaks' : roll < 0.62 ? 'sjoaure' : roll < 0.9 ? 'laks' : 'sjoroye';
+    roll < (oddYear ? 0.3 : 0.05) ? 'pukkellaks' : roll < 0.62 ? 'sjoaure' : roll < 0.9 ? 'laks' : roll < 0.97 ? 'sjoroye' : 'regnbueorret';
   const [min, max] = SYNTHETIC_WEIGHT[species];
   if (species === 'pukkellaks' && random() < 0.6) {
     const count = 2 + Math.floor(random() * 6);
@@ -72,7 +73,7 @@ function randomCatches(random, year, idPrefix) {
   return Array.from({ length: fishCount }, (_, i) => ({
     id: `${idPrefix}-${i}`,
     species,
-    kept: species === 'pukkellaks' ? true : random() < 0.55,
+    kept: species === 'pukkellaks' || species === 'regnbueorret' ? true : random() < 0.55,
     count: 1,
     weightKg: round1(min + random() * (max - min)),
     farmed: random() < 0.03,
@@ -113,13 +114,44 @@ const SYNTHETIC_PROFILE = {
   description: 'Syntetisk testprofil',
 };
 
+// Syntetisk eksempelrapport med alle felt utfylt: kommentar, oppdrett, lengde, samlet registrering og bilde.
+// Bildet er en tegning laget for prototypen og er merket som syntetisk eksempelbilde.
+function createExampleReport(today) {
+  const yesterday = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 1);
+  const date = yesterday.getFullYear() === today.getFullYear() ? yesterday : today;
+  const municipality = MUNICIPALITIES.find((m) => m.name === 'Kristiansand');
+  const id = 'profil-eksempel';
+  return {
+    id,
+    example: true,
+    date: isoDate(date),
+    municipality: municipality.name,
+    countyId: municipality.countyId,
+    platform: 'baat',
+    gear: 'sluk',
+    comment: 'Eksempelrapport med alle felt utfylt. Syntetiske data.',
+    catches: [
+      { id: `${id}-0`, species: 'laks', kept: true, count: 1, weightKg: 4.2, lengthCm: 74, photos: [examplePhoto()] },
+      { id: `${id}-1`, species: 'sjoaure', kept: false, count: 1, weightKg: 1.1, lengthCm: 46, farmed: true },
+      { id: `${id}-2`, species: 'regnbueorret', kept: true, count: 1, weightKg: 1.8, lengthCm: 52 },
+      // Samlet registrering: bilde av to av tre fisk, vekten er fortsatt samlet og lengde registreres ikke.
+      { id: `${id}-3`, species: 'pukkellaks', kept: true, count: 3, weightKg: 5.4, photos: [examplePhoto(), examplePhoto()] },
+    ],
+  };
+}
+
+function examplePhoto() {
+  return { url: 'assets/eksempelbilde-fisk.svg', name: 'eksempelbilde-fisk.svg', example: true };
+}
+
 function createProfileReports(today) {
   const year = today.getFullYear();
   const favourites = MUNICIPALITIES.filter((m) => ['Kristiansand', 'Lindesnes', 'Arendal'].includes(m.name));
   return [
+    createExampleReport(today),
     ...generateReports({ seed: 88, year, count: 7, until: today, municipalities: favourites, idPrefix: 'profil' }),
     ...generateReports({ seed: 89, year: year - 1, count: 5, until: today, municipalities: favourites, idPrefix: 'profil' }),
-  ];
+  ].sort((a, b) => b.date.localeCompare(a.date));
 }
 
 module.exports = { createPublicReports, createProfileReports, SYNTHETIC_PROFILE, isoDate };

@@ -66,7 +66,6 @@ function summarize(reports, catchFilter = {}) {
 
 // Kolonner i fylkestabellen (avklart 06.12.2026). Laks deles i vektklasser per fisk:
 // < 3 kg, 3 til under 7 kg («3–6,9 kg») og ≥ 7 kg, uten hull eller overlapp.
-// Regnbueørret er ikke i artslisten for rapportering, så kolonnen viser bare faktiske fangster (i dag ingen).
 // Vektklasser krever vekt per fisk. Laks kan ikke registreres samlet (allowGroupedCount), så hver
 // laksefangst er én fisk. En samlet laksefangst avvises i stedet for å klassifiseres etter snittvekt.
 function fishWeightKg(c) {
