@@ -3,7 +3,7 @@
 const { h } = require('../h');
 const { useMemo, useState } = require('react');
 const { MdButton, MdAlertMessage, MdFilterChip, MdTag, MdDescriptionList, MdDescriptionListItem, MdIconLocation } = require('@miljodirektoratet/md-react');
-const { speciesById, isAlwaysKept, fishingSentence, SPECIES_LIST_IS_PROVISIONAL } = require('../data/species');
+const { speciesById, isAlwaysKept, fishingSentence} = require('../data/species');
 const { filterReports, summarize } = require('../data/stats');
 const { SYNTHETIC_PROFILE } = require('../data/synthetic');
 const { Section } = require('../components/Layout');
@@ -141,7 +141,6 @@ function DiaryScreen({ reports, today, flash, onDismissFlash, onEditReport }) {
         ),
         h('h2', { id: 'diary-chart-title', className: 'chart-card__title' }, `Din fangst ${year} (${measureText})`),
         h(SpeciesBreakdown, { bySpecies: summary.bySpecies, measure }),
-        SPECIES_LIST_IS_PROVISIONAL && h('p', { className: 'caveat' }, 'Artslisten er foreløpig og ikke faglig bekreftet.'),
       ),
     ),
     h(

@@ -19,7 +19,7 @@ const {
   MdModal,
   MdIconDelete,
 } = require('@miljodirektoratet/md-react');
-const { SPECIES, SPECIES_LIST_IS_PROVISIONAL, GEAR, PLATFORMS, speciesById, isAlwaysKept, gearText, platformText } = require('../data/species');
+const { SPECIES, GEAR, PLATFORMS, speciesById, isAlwaysKept, gearText, platformText } = require('../data/species');
 const { MUNICIPALITIES, municipalityByName } = require('../data/geography');
 const { isoDate } = require('../data/synthetic');
 const { formatDate, parseDecimal } = require('../format');
@@ -425,7 +425,6 @@ function ReportScreen({ signedIn, today, initialReport, cancelLabel, onSubmit, o
       }),
     ),
     h(MdButton, { theme: 'secondary', leftIcon: h(MdIconAdd, { 'aria-hidden': true }), onClick: () => setCatches([...catches, emptyCatch()]) }, 'Legg til fisk'),
-    SPECIES_LIST_IS_PROVISIONAL && h('p', { className: 'caveat' }, 'Artslisten er foreløpig og ikke faglig bekreftet.'),
     actions(h(MdButton, { onClick: () => go(REVIEW) }, 'Se over'), backButton('Tilbake', () => go(0))),
   );
 

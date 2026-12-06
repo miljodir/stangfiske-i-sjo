@@ -463,7 +463,6 @@ p {
 }
 
 .figure-tile--status {
-  grid-column: 1 / -1;
   background: var(--md-color-surface-primary);
 }
 
@@ -1193,8 +1192,37 @@ p {
   opacity: 0.92;
 }
 
-.home-counts {
+.home-section p {
   margin: 0;
+}
+
+.home-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--md-spacing-8);
+}
+
+.home-section h2 {
+  margin: 0;
+}
+
+.home-faq h2 {
+  margin: 0 0 var(--md-spacing-16);
+}
+
+.home-faq__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--md-spacing-8);
+}
+
+.home-faq__body > * + * {
+  margin-top: var(--md-spacing-12);
+}
+
+.home-faq__body ol,
+.home-faq__body ul {
+  padding-left: var(--md-spacing-24);
 }
 
 .report-choice .md-tile__content-icon,
