@@ -4,7 +4,7 @@ Stangfiske i sjø er et prosjekt for å utforske en digital løsning for stangfi
 
 ## Status
 
-Prosjektet er i konseptfasen. En klikkbar mobil-først-prototype er merget inn i `main`. Den er også tilpasset nettbrett og desktop (se [docs/prototype.md](docs/prototype.md#nettbrett-og-desktop)). Den er ikke en produksjonsløsning:
+Prosjektet er i konseptfasen. En klikkbar mobil-først-prototype er merget inn i `main` og kan prøves på <https://miljodir.github.io/stangfiske-i-sjo/>. Den er også tilpasset nettbrett og desktop (se [docs/prototype.md](docs/prototype.md#nettbrett-og-desktop)). Den er ikke en produksjonsløsning:
 
 - Den bruker bare syntetiske data.
 - Innloggingen er simulert, og det finnes ingen backend.
@@ -29,9 +29,11 @@ node scripts/serve.mjs
 
 Åpne <http://localhost:5173>. Serveren bygger på nytt ved endringer i `src/`. For bare å bygge til `dist/`: `node scripts/build.mjs`.
 
-### Delt forhåndsvisning (privat)
+### Åpen prototype
 
-Ved hver push til `main` bygges prototypen og publiseres til privat GitHub Pages (`.github/workflows/pages.yml`): <https://symmetrical-adventure-2mwk3vw.pages.github.io/>. Bare innloggede brukere med lesetilgang til repoet kan åpne siden. Publiseringen stanses hvis Pages-siden ikke er satt til privat.
+Prototypen er åpent tilgjengelig på GitHub Pages: <https://miljodir.github.io/stangfiske-i-sjo/>. Den bygges og publiseres fra `main` med `.github/workflows/pages.yml`.
+
+Dette er en prototype og ikke en ekte tjeneste. Alle tall og profiler er syntetiske, innloggingen er simulert, og ingen rapporter sendes til Miljødirektoratet.
 
 ## Pakker
 
