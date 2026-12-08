@@ -210,9 +210,8 @@ function OverviewScreen({ reports, today, countyId, municipality, onNavigate }) 
           description: 'Kommunen har for få rapporter etter den foreslåtte regelen. Regelen er ikke avklart.',
         })
       : h(SpeciesTiles, {
-          // Nøkkeltallene følger område og år, ikke art eller fangsttype. Antall/vekt bytter bare hovedtallet.
+          // Nøkkeltallene følger område og år, ikke art, fangsttype eller antall/vekt.
           bySpecies: keyFigures.bySpecies,
-          measure,
           // Statuskortet vises bare for hele landet; fylkessiden har ikke «Sesongrapportering» (avklart 06.12.2026).
           status:
             level === 'country'

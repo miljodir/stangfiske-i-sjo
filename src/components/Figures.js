@@ -133,16 +133,17 @@ function Segmented({ label, options, value, onChange }) {
   );
 }
 
-// Nøkkeltall: alle arter vises alltid; art- og fangstfilteret påvirker ikke flisene. Antall/vekt-valget bestemmer bare hovedtallet.
-function SpeciesTiles({ bySpecies, measure = 'count', status }) {
+// Nøkkeltall: alle arter vises alltid, med antall som hovedtall og vekt under.
+// Art, fangsttype og [Antall | Vekt] påvirker ikke flisene; de styrer bare innholdet under kontrollene.
+function SpeciesTiles({ bySpecies, status }) {
   const rows = SPECIES;
   return h(
     'ul',
     { className: 'figure-tiles' },
     rows.map((s) => {
       const d = bySpecies[s.id];
-      const main = measure === 'weight' ? formatKg(d.weightKg) : `${formatNumber(d.count)} stk`;
-      const sub = measure === 'weight' ? `${formatNumber(d.count)} stk` : formatKg(d.weightKg);
+      const main = `${formatNumber(d.count)} stk`;
+      const sub = formatKg(d.weightKg);
       return h(
         'li',
         { key: s.id, className: 'figure-tile' },
