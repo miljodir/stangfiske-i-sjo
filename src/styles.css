@@ -76,6 +76,10 @@ p {
 }
 
 .app-header {
+  /* Topplinjen står fast øverst ved rulling. Baren er eneste barn, så det er <header> som festes. */
+  position: sticky;
+  top: 0;
+  z-index: 10;
   background: var(--md-color-surface-primary);
   color: var(--md-color-primary-100);
 }
@@ -399,7 +403,8 @@ p {
 
 .filters {
   position: sticky;
-  top: 0;
+  /* Rett under den faste topplinjen; høyden måles i AppHeader. */
+  top: var(--app-header-height, 0px);
   z-index: 5;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -411,6 +416,7 @@ p {
 
 /* Ved lav vindushøyde, for eksempel 200–400 % zoom eller liggende mobil, ville den festede raden dekket store deler av skjermen og fokuserte elementer. */
 @media (max-height: 32rem) {
+  .app-header,
   .filters {
     position: static;
   }
