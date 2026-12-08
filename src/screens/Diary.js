@@ -145,7 +145,7 @@ function DiaryScreen({ reports, today, flash, onDismissFlash, onEditReport }) {
     ),
     h(
       Section,
-      { title: 'Siste fangster' },
+      { title: 'Siste fangster', className: 'diary-recent' },
       yearReports.length === 0
         ? h('p', { className: 'empty' }, `Ingen rapporter i ${year}.`)
         : h('ul', { className: 'report-list' }, visible.map((r) => h(ReportCard, { key: r.id, report: r, onEdit: onEditReport }))),

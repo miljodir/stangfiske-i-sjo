@@ -95,7 +95,8 @@ function HomeScreen({ signedIn, onReport, onSignIn, onShowDiary, onShowCounts })
       'div',
       { className: 'report-choices' },
       h(MdTile, {
-        className: 'report-choice report-choice--primary',
+        className: 'report-choice',
+        theme: 'primary',
         fullWidth: true,
         heading: 'Rapporter fangst',
         description: signedIn ? 'Fangsten legges til i fangstdagboken din (simulert).' : 'Du kan logge inn underveis eller etterpå.',
@@ -104,6 +105,7 @@ function HomeScreen({ signedIn, onReport, onSignIn, onShowDiary, onShowCounts })
       }),
       h(MdTile, {
         className: 'report-choice',
+        theme: 'secondary',
         fullWidth: true,
         heading: 'Din fangstdagbok',
         description: signedIn

@@ -119,3 +119,37 @@ test('fangstlinjen viser art og status til venstre og lengde, vekt til høyre', 
   assert.equal(catchValue({ species: 'pukkellaks', count: 3, weightKg: 5.4 }), 'samlet 5,4 kg');
   assert.equal(catchTerm({ species: 'regnbueorret', count: 1, kept: true }), 'Regnbueørret');
 });
+
+test('fangsttall: art og fangsttype endrer ikke nøkkeltall, men filtrerer detaljene; område og år endrer nøkkeltall', () => {
+  const { overviewFigures } = require('../src/data/stats');
+  const reports = createPublicReports(new Date('2026-12-08'));
+  const area = { year: 2026, countyId: 'vestfold' };
+  const all = overviewFigures(reports, area);
+  const filtered = overviewFigures(reports, { ...area, species: 'sjoaure', outcome: 'gjenutsatt' });
+
+  assert.deepEqual(filtered.keyFigures, all.keyFigures);
+  assert.ok(all.keyFigures.bySpecies.laks.count > 0);
+  assert.equal(filtered.details.bySpecies.laks.count, 0);
+  assert.equal(filtered.details.bySpecies.sjoaure.keptCount, 0);
+  assert.ok(filtered.details.fishCount < all.details.fishCount);
+  assert.deepEqual(all.details, all.keyFigures);
+
+  assert.notDeepEqual(overviewFigures(reports, { ...area, countyId: 'nordland' }).keyFigures, all.keyFigures);
+  assert.notDeepEqual(overviewFigures(reports, { ...area, year: 2025 }).keyFigures, all.keyFigures);
+});
+
+test('nøkkeltallsflisene viser alle arter uansett art-filter, og antall/vekt bytter bare hovedtallet', () => {
+  const { renderToStaticMarkup } = require('react-dom/server');
+  const { h } = require('../src/h');
+  const { SpeciesTiles } = require('../src/components/Figures');
+  const { overviewFigures } = require('../src/data/stats');
+  const { formatNumber, formatKg } = require('../src/format');
+  const { keyFigures } = overviewFigures(createPublicReports(new Date('2026-12-08')), { year: 2026, species: 'laks', outcome: 'gjenutsatt' });
+  const laks = keyFigures.bySpecies.laks;
+  const render = (measure) => renderToStaticMarkup(h(SpeciesTiles, { bySpecies: keyFigures.bySpecies, measure }));
+  const count = render('count');
+  const weight = render('weight');
+  for (const s of SPECIES) assert.ok(count.includes(s.name), s.name);
+  assert.ok(count.indexOf(`${formatNumber(laks.count)} stk`) < count.indexOf(formatKg(laks.weightKg)));
+  assert.ok(weight.indexOf(formatKg(laks.weightKg)) < weight.indexOf(`${formatNumber(laks.count)} stk`));
+});

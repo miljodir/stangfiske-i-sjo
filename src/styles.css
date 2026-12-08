@@ -39,7 +39,7 @@ p {
 }
 
 .app h2 {
-  font-size: var(--md-typography-size-20, 1.25rem);
+  font-size: var(--md-typography-size-24, 1.5rem);
 }
 
 .app a,
@@ -98,7 +98,7 @@ p {
   padding: 0;
   cursor: pointer;
   text-align: left;
-  /* Tjenestenavnet er knappetekst og står i primær tekstfarge. Logoen er et bilde og er uendret. */
+  /* Knappens tekstfarge; tjenestenavnet setter sin egen grønne farge under. Logoen er et bilde og er uendret. */
   color: var(--md-color-text-primary);
   font: inherit;
 }
@@ -120,9 +120,11 @@ p {
 
 .app-header__title {
   white-space: nowrap;
-  font-family: var(--md-typography-family-heading);
+  font-family: var(--md-typography-family-body);
   font-size: var(--md-typography-size-18);
   line-height: 1.2;
+  /* Grønt tjenestenavn, samme farge som logoen og skillestreken. */
+  color: var(--md-color-primary-100);
 }
 
 /* Smal skjerm: tjenestenavnet får brytes og krympe, så det ikke overlapper knappene. */
@@ -351,7 +353,7 @@ p {
 }
 
 .app .hero__info h2 {
-  font-size: 1.125rem;
+  font-size: var(--md-typography-size-20);
 }
 
 .form-actions {
@@ -390,7 +392,6 @@ p {
   margin: 0 calc(-1 * var(--pad));
   padding: var(--md-spacing-8) var(--pad);
   background: var(--md-color-surface-white);
-  border-bottom: 1px solid var(--md-color-border-secondary);
 }
 
 /* Ved lav vindushøyde, for eksempel 200–400 % zoom eller liggende mobil, ville den festede raden dekket store deler av skjermen og fokuserte elementer. */
@@ -509,6 +510,10 @@ p {
   gap: var(--md-spacing-8);
 }
 
+.screen--overview .chart-card__controls {
+  margin-bottom: var(--md-spacing-8);
+}
+
 .chart-card__csv {
   margin-left: auto;
 }
@@ -521,7 +526,7 @@ p {
 }
 
 .app .chart-card__title {
-  font-size: 1.125rem;
+  font-size: var(--md-typography-size-20);
 }
 
 .segmented {
@@ -974,6 +979,11 @@ p {
 }
 
 /* Offisiell MdStepper (loddrett). Handlingsknappene ligger i det aktive steget. */
+/* Stegtitlene (h4) er ett trinn større enn md-css-standarden (20 px), som de andre overskriftene. */
+.app .md-stepper__stepper-container .md-stepper__stepper-list .md-stepper__stepper-list-item .md-stepper__step-title h4 {
+  font-size: var(--md-typography-size-24);
+}
+
 .report-stepper .md-stepper__step-content-children {
   padding-bottom: var(--md-spacing-8);
 }
@@ -1190,24 +1200,6 @@ p {
   gap: var(--md-spacing-16);
 }
 
-.report-choice {
-  border-color: var(--md-color-primary-100);
-  color: var(--md-color-primary-100);
-  text-align: left;
-}
-
-.report-choice--primary,
-.report-choice--primary:not(.md-tile--disabled):hover,
-.report-choice--primary:not(.md-tile--disabled):focus-visible {
-  background-color: var(--md-color-primary-100);
-  border-color: var(--md-color-primary-100);
-  color: var(--md-color-text-inverted);
-}
-
-.report-choice--primary:not(.md-tile--disabled):hover {
-  opacity: 0.92;
-}
-
 .home-section p {
   margin: 0;
 }
@@ -1232,6 +1224,11 @@ p {
   gap: var(--md-spacing-8);
 }
 
+/* Fangstdagbok: samme luft over «Siste fangster» som over «Ofte stilte spørsmål» på forsiden. */
+.diary-recent {
+  margin-top: calc(var(--md-spacing-40) - var(--md-spacing-24));
+}
+
 .home-faq__body > * + * {
   margin-top: var(--md-spacing-12);
 }
@@ -1239,31 +1236,6 @@ p {
 .home-faq__body ol,
 .home-faq__body ul {
   padding-left: var(--md-spacing-24);
-}
-
-.report-choice .md-tile__content-icon,
-.report-choice:not(.md-tile--disabled):hover .md-tile__content-icon,
-.report-choice:not(.md-tile--disabled):focus-visible .md-tile__content-icon,
-.report-choice .md-tile__arrow {
-  color: inherit;
-}
-
-.report-choice .md-tile__content-icon,
-.report-choice .md-tile__content-icon > svg {
-  width: var(--md-size-32);
-  min-width: var(--md-size-32);
-  height: var(--md-size-32);
-}
-
-.report-choice .md-tile__content-description {
-  margin-top: var(--md-spacing-4);
-  font-size: var(--md-typography-size-14);
-}
-
-.report-choice:not(.report-choice--primary) {
-  background-color: var(--md-color-surface-white);
-  /* Knappetekst og ikon i primær tekstfarge; kanten er fortsatt grønn. */
-  color: var(--md-color-text-primary);
 }
 
 /* Ikonene i md-icons har ingen egen størrelse; gi dem samme størrelse som teksten i menyen. */
@@ -1363,6 +1335,11 @@ body .md-button--secondary:active:not(:disabled):not([disabled]) {
   border-top: 1px solid var(--md-color-border-secondary);
 }
 
+/* Dialogtittelen (div i md-css, 24 px) er ett trinn større, som de andre overskriftene. */
+body .md-modal__header {
+  font-size: var(--md-typography-size-28);
+}
+
 .modal-actions {
   display: flex;
   flex-wrap: wrap;
@@ -1418,6 +1395,13 @@ body .md-button--secondary:active:not(:disabled):not([disabled]) {
   .screen--receipt,
   .screen--signin {
     --content-max: 40rem;
+  }
+
+  /* Fangstdagbok: «Siste fangster» (overskrift, liste og «Vis alle») er en sentrert tidslinje i én kolonne med samme bredde som kortene i «Endre rapport». */
+  .screen--diary .diary-recent {
+    width: 100%;
+    max-width: 40rem;
+    margin-inline: auto;
   }
 }
 
@@ -1505,21 +1489,14 @@ body .md-button--secondary:active:not(:disabled):not([disabled]) {
     height: 18rem;
   }
 
-  /* Fangstdagbok: rapportkortene i to kolonner. */
-  .screen--diary .report-list {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-items: start;
-  }
-
-  /* Forside: tekst og valgkort til venstre, bilde til høyre, spørsmål sentrert under. */
+  /* Forside: tekst og valgkort til venstre, bilde til høyre, fangsttall og spørsmål i en sentrert kolonne under. */
   .screen--home {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     grid-template-areas:
       'intro figure'
       'choices figure'
-      'counts figure'
+      'counts counts'
       'faq faq';
     column-gap: var(--md-spacing-64);
     row-gap: var(--md-spacing-40);
@@ -1537,7 +1514,8 @@ body .md-button--secondary:active:not(:disabled):not([disabled]) {
 
   .home-figure {
     grid-area: figure;
-    align-self: center;
+    /* Bunnjustert, så bildeteksten flukter med bunnen av valgkortene. */
+    align-self: end;
     margin: 0;
   }
 
@@ -1548,17 +1526,31 @@ body .md-button--secondary:active:not(:disabled):not([disabled]) {
 
   .home-section {
     grid-area: counts;
+    justify-self: center;
+    width: min(100%, 48rem);
+    margin-top: var(--md-spacing-24);
   }
 
   .home-faq {
     grid-area: faq;
     justify-self: center;
     width: min(100%, 48rem);
-    margin-top: var(--md-spacing-24);
   }
 
   .app .home-faq h2 {
     text-align: center;
-    font-size: 1.75rem;
+  }
+
+  /* Fangstdagbok: «Siste fangster» får samme sentrerte overskrift og luft over som «Ofte stilte spørsmål». */
+  .screen--diary .diary-recent {
+    margin-top: var(--md-spacing-40);
+  }
+
+  .diary-recent .section__header {
+    justify-content: center;
+  }
+
+  .diary-recent h2 {
+    text-align: center;
   }
 }
