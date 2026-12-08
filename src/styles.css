@@ -120,11 +120,26 @@ p {
 
 .app-header__title {
   white-space: nowrap;
-  font-family: var(--md-typography-family-body);
-  font-size: var(--md-typography-size-18);
-  line-height: 1.2;
+  font-family: var(--md-typography-family-heading);
+  /* 23 px etter brukerens spesifikasjon; designsystemet har ingen eksakt token for størrelsen. */
+  font-size: 1.4375rem;
+  font-style: normal;
+  font-weight: var(--md-typography-weight-regular);
+  line-height: normal;
   /* Grønt tjenestenavn, samme farge som logoen og skillestreken. */
   color: var(--md-color-primary-100);
+}
+
+/* Smalt nettbrett: tjenestenavnet (23 px) får brytes, så det ikke overlapper knappene. */
+@media (max-width: 47.99rem) {
+  .app-header__brand {
+    flex: 1 1 auto;
+  }
+
+  .app-header__title {
+    min-width: 0;
+    white-space: normal;
+  }
 }
 
 /* Smal skjerm: tjenestenavnet får brytes og krympe, så det ikke overlapper knappene. */

@@ -116,7 +116,6 @@ function DiaryScreen({ reports, today, flash, onDismissFlash, onEditReport }) {
       },
       h(SpeciesTiles, {
         bySpecies: summary.bySpecies,
-        measure,
         status: {
           label: `Rapporter ${year}`,
           value: formatNumber(summary.reportCount),

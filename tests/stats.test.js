@@ -138,7 +138,7 @@ test('fangsttall: art og fangsttype endrer ikke nøkkeltall, men filtrerer detal
   assert.notDeepEqual(overviewFigures(reports, { ...area, year: 2025 }).keyFigures, all.keyFigures);
 });
 
-test('nøkkeltallsflisene viser alle arter uansett art-filter, og antall/vekt bytter bare hovedtallet', () => {
+test('nøkkeltallsflisene viser alle arter uansett art-filter, med antall som hovedtall uavhengig av antall/vekt', () => {
   const { renderToStaticMarkup } = require('react-dom/server');
   const { h } = require('../src/h');
   const { SpeciesTiles } = require('../src/components/Figures');
@@ -146,10 +146,10 @@ test('nøkkeltallsflisene viser alle arter uansett art-filter, og antall/vekt by
   const { formatNumber, formatKg } = require('../src/format');
   const { keyFigures } = overviewFigures(createPublicReports(new Date('2026-12-08')), { year: 2026, species: 'laks', outcome: 'gjenutsatt' });
   const laks = keyFigures.bySpecies.laks;
-  const render = (measure) => renderToStaticMarkup(h(SpeciesTiles, { bySpecies: keyFigures.bySpecies, measure }));
-  const count = render('count');
-  const weight = render('weight');
-  for (const s of SPECIES) assert.ok(count.includes(s.name), s.name);
-  assert.ok(count.indexOf(`${formatNumber(laks.count)} stk`) < count.indexOf(formatKg(laks.weightKg)));
-  assert.ok(weight.indexOf(formatKg(laks.weightKg)) < weight.indexOf(`${formatNumber(laks.count)} stk`));
+  const render = (props) => renderToStaticMarkup(h(SpeciesTiles, { bySpecies: keyFigures.bySpecies, ...props }));
+  const tiles = render({});
+  for (const s of SPECIES) assert.ok(tiles.includes(s.name), s.name);
+  assert.ok(tiles.indexOf(`${formatNumber(laks.count)} stk`) < tiles.indexOf(formatKg(laks.weightKg)));
+  // En utdatert measure-prop fra kallestedene skal ikke kunne bytte om tallene.
+  assert.equal(render({ measure: 'weight' }), tiles);
 });
