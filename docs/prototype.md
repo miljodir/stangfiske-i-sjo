@@ -45,6 +45,44 @@ Utformingen følger mønsteret fra Figma-designet for elvefangst («Fangstrappor
 
 Mobilmønstre fra komponentbiblioteket (md-css 6.35.0): `MdTile` (fangstdagboken) går over til full bredde og mindre luft under 27.5rem, `MdRadioGroup` bryter alternativene under 768px, og fargene, avstandene og typografiklassene kommer fra designsystemets tokens. Biblioteket har ingen komponenter for topplinje, meny, brødsmuler, logo, bunntekst, segmentvalg eller diagram, så disse er laget med egen CSS basert på tokens.
 
+### Nettbrett og desktop
+
+Desktopskissene fra elveprosjektet er brukt som referanse for oppsettet. Prototypen har ikke tatt med elvefunksjoner, direkte toppnavigasjon eller ukesrapportering fra skissene. Innhold, funksjoner og rekkefølge er de samme som på mobil, og menyknappen brukes også på desktop. Alt er laget i [src/styles.css](../src/styles.css) med md-css-tokens, uten nye komponenter eller avhengigheter.
+
+- **Under 34rem:** mobiloppsettet, uendret.
+- **34–48rem:** samme mobilkolonne (34rem) med ramme, sentrert på siden.
+- **Fra 48rem (768 px):**
+  - Appen fyller hele bredden. Topplinjen, prototypemerkingen, kartfeltet og filterlinjen går helt ut til kanten.
+  - Innholdet står i en sentrert container på maks 75rem (1200 px) med minst 32 px luft på sidene. Bunnteksten følger samme container.
+  - Rapportskjema, gjennomgang, endring, kvittering og innlogging har lesebredde på 40rem.
+  - Kartfeltet blir høyere. Områdenavnet står til venstre og «Om fangsttallene» til høyre.
+  - Artsflisene står på rad så langt det er plass (`auto-fit`), og de fire filtrene står på én rad.
+  - Diagrammet blir høyere.
+  - Brede tabeller ruller fortsatt bare inne i tabellområdet.
+- **Fra 64rem (1024 px):**
+  - Forsiden har to kolonner, med tekst, valgkort og «Se fangsttall» til venstre og bildet til høyre. «Ofte stilte spørsmål» står sentrert under, maks 48rem bred, med sentrert overskrift. Bildet ligger etter innledningen i kildekoden, så skjermlesere og tastatur får samme rekkefølge som på mobil.
+  - Fangstdagboken viser rapportkortene i to kolonner.
+
+Sidemargen regnes ut fra appens bredde (`container-type: inline-size` på `.app` og `100cqi` i `--pad`). Da kan kartfelt og filtre gå helt ut til kanten med negative marger, mens innholdet holder seg i containeren. Nettlesere uten containerenheter får en reserve med `@supports not (width: 1cqi)` som bruker vindusbredden (`100vw`) i stedet.
+
+Filterlinjen på fangsttallsidene er festet øverst ved rulling, men ikke når vinduet er lavere enn 32rem (for eksempel ved 200–400 % zoom eller liggende mobil). Ellers ville den dekket store deler av skjermen og elementet som har fokus.
+
+Kontrollert ved 320, 360, 767/768, 1023/1024, 1440 og 1920 px uten vannrett rulling av siden. Hele rapportflyten er kontrollert på desktop, både innlogget og ikke innlogget. Det samme gjelder kvitteringen, innlogging for å knytte rapporten til dagboken, endring og slettedialogen.
+
+Tastatur og zoom er kontrollert i Chrome med ekte nettleserzoom på 100, 200 og 400 % i et vindu på 1280 px. Det gir 1280, 640 og 320 CSS-piksler.
+
+- Ingen side ruller vannrett.
+- Tab-rekkefølgen følger den visuelle rekkefølgen, og alle stopp har synlig fokus.
+- Menyen åpnes med Enter, piltastene flytter mellom valgene, og Escape setter fokus tilbake på menyknappen.
+- Filtrene brytes til to kolonner.
+- Tabellene ruller bare inne i tabellområdet.
+
+Kjente begrensninger:
+
+- Reserven for containerenheter er kontrollert ved å tvinge den på i Chrome, og den gir samme marger som `cqi`. Den er ikke prøvd i en eldre nettleser, fordi Firefox 83, som er den eneste tilgjengelige, ikke kjører appens JavaScript (bygget transpileres ikke).
+- Edge 158 er kontrollert: containerenheter virker og sidemargene blir riktige.
+- Safari 26.5 støtter containerenheter fra versjon 16, men er ikke kontrollert i Safari.
+
 ## Justerbar konfigurasjon
 
 - Artsliste, redskap og båt/land: [src/data/species.js](../src/data/species.js). Artslisten er faglig bekreftet (06.12.2026), og grensesnittet har ikke lenger merknaden om foreløpig artsliste.
