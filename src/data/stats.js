@@ -136,4 +136,11 @@ function summarizeByMunicipality(reports) {
   return [...map.values()].sort((a, b) => b.fishCount - a.fishCount);
 }
 
-module.exports = { filterReports, summarize, summarizeByCounty, summarizeCountyMunicipalities, summarizeByMunicipality, summarizeColumns, COUNTY_COLUMNS, yearOf };
+// Fangsttall: nøkkeltallene viser totaler for området i brødsmulen og valgt år, uavhengig av art og fangsttype
+// (avklart 08.12.2026). Art og fangsttype filtrerer bare detaljene under filterlinjen (diagram, tabell og CSV).
+function overviewFigures(reports, { year, countyId, municipality, species, outcome } = {}) {
+  const selected = filterReports(reports, { year, countyId, municipality });
+  return { selected, keyFigures: summarize(selected), details: summarize(selected, { species, outcome }) };
+}
+
+module.exports = { filterReports, overviewFigures, summarize, summarizeByCounty, summarizeCountyMunicipalities, summarizeByMunicipality, summarizeColumns, COUNTY_COLUMNS, yearOf };

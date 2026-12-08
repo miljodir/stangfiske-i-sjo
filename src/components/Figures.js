@@ -133,8 +133,9 @@ function Segmented({ label, options, value, onChange }) {
   );
 }
 
-function SpeciesTiles({ bySpecies, measure = 'count', speciesFilter, status }) {
-  const rows = SPECIES.filter((s) => !speciesFilter || speciesFilter === 'alle' || s.id === speciesFilter);
+// Nøkkeltall: alle arter vises alltid; art- og fangstfilteret påvirker ikke flisene. Antall/vekt-valget bestemmer bare hovedtallet.
+function SpeciesTiles({ bySpecies, measure = 'count', status }) {
+  const rows = SPECIES;
   return h(
     'ul',
     { className: 'figure-tiles' },

@@ -13,7 +13,7 @@ const {
 } = require('@miljodirektoratet/md-react');
 const { COUNTIES, countyById } = require('../data/geography');
 const { SPECIES, speciesById } = require('../data/species');
-const { filterReports, summarize, summarizeByCounty, summarizeCountyMunicipalities, COUNTY_COLUMNS } = require('../data/stats');
+const { filterReports, overviewFigures, summarizeByCounty, summarizeCountyMunicipalities, COUNTY_COLUMNS } = require('../data/stats');
 const { PROPOSED_MIN_REPORTS_PREVIEW } = require('../data/privacy');
 const { Section, Breadcrumbs } = require('../components/Layout');
 const { SpeciesTiles, SpeciesBreakdown, Segmented } = require('../components/Figures');
@@ -59,8 +59,10 @@ function OverviewScreen({ reports, today, countyId, municipality, onNavigate }) 
   const areaFilter = { year: Number(year), countyId: county ? county.id : undefined, municipality };
   const catchFilter = { species, outcome };
   const yearReports = useMemo(() => filterReports(reports, { year: areaFilter.year }), [reports, year]);
-  const selected = useMemo(() => filterReports(reports, areaFilter), [reports, year, countyId, municipality]);
-  const summary = useMemo(() => summarize(selected, catchFilter), [selected, species, outcome]);
+  const { selected, keyFigures, details: summary } = useMemo(
+    () => overviewFigures(reports, { ...areaFilter, ...catchFilter }),
+    [reports, year, countyId, municipality, species, outcome],
+  );
   const counties = useMemo(() => summarizeByCounty(yearReports, catchFilter), [yearReports, species, outcome]);
   const municipalities = useMemo(
     () => (county ? summarizeCountyMunicipalities(yearReports, county.id, catchFilter) : []),
@@ -208,16 +210,16 @@ function OverviewScreen({ reports, today, countyId, municipality, onNavigate }) 
           description: 'Kommunen har for få rapporter etter den foreslåtte regelen. Regelen er ikke avklart.',
         })
       : h(SpeciesTiles, {
-          bySpecies: summary.bySpecies,
+          // Nøkkeltallene følger område og år, ikke art eller fangsttype. Antall/vekt bytter bare hovedtallet.
+          bySpecies: keyFigures.bySpecies,
           measure,
-          speciesFilter: species,
           // Statuskortet vises bare for hele landet; fylkessiden har ikke «Sesongrapportering» (avklart 06.12.2026).
           status:
             level === 'country'
               ? {
                   label: `Rapporter ${year}`,
-                  value: formatNumber(summary.reportCount),
-                  sub: summary.latestDate ? `Siste rapport ${formatShortDate(summary.latestDate)}` : 'Ingen rapporter ennå',
+                  value: formatNumber(keyFigures.reportCount),
+                  sub: keyFigures.latestDate ? `Siste rapport ${formatShortDate(keyFigures.latestDate)}` : 'Ingen rapporter ennå',
                 }
               : undefined,
         }),
@@ -273,7 +275,7 @@ function OverviewScreen({ reports, today, countyId, municipality, onNavigate }) 
               { value: 'weight', text: 'Vekt' },
             ],
           }),
-          h(MdButton, { theme: 'secondary', mode: 'small', className: 'chart-card__csv', rightIcon: h(MdIconDownload, { 'aria-hidden': true }), onClick: exportSelection }, 'Last ned CSV'),
+          h(MdButton, { theme: 'secondary', mode: 'small', className: 'chart-card__csv', leftIcon: h(MdIconDownload, { 'aria-hidden': true }), onClick: exportSelection }, 'Last ned CSV'),
         ),
         h('h2', { id: 'chart-title', className: 'chart-card__title' }, chartTitle),
 
