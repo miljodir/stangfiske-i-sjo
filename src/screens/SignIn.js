@@ -14,7 +14,7 @@ const INTRO = {
 function SignInScreen({ intent, onSignIn, onCancel }) {
   return h(
     'div',
-    { className: 'screen' },
+    { className: 'screen screen--signin' },
     h(ScreenHeading, { title: 'Logg inn', intro: INTRO[intent] || INTRO.login }),
     h(MdAlertMessage, {
       theme: 'info',

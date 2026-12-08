@@ -4,7 +4,7 @@ Stangfiske i sjø er et prosjekt for å utforske en digital løsning for stangfi
 
 ## Status
 
-Prosjektet er i konseptfasen. En klikkbar mobil-først-prototype er merget inn i `main`. Den er ikke en produksjonsløsning:
+Prosjektet er i konseptfasen. En klikkbar mobil-først-prototype er merget inn i `main`. Den er også tilpasset nettbrett og desktop (se [docs/prototype.md](docs/prototype.md#nettbrett-og-desktop)). Den er ikke en produksjonsløsning:
 
 - Den bruker bare syntetiske data.
 - Innloggingen er simulert, og det finnes ingen backend.

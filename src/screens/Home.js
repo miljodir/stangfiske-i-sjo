@@ -88,7 +88,7 @@ function HomeScreen({ signedIn, onReport, onSignIn, onShowDiary, onShowCounts })
     h(
       'figure',
       { className: 'home-figure' },
-      h('img', { src: 'assets/forside-laks.png', alt: 'Laks som svømmer under vann.', width: 600, height: 400 }),
+      h('img', { src: 'assets/forside-laks.png', alt: 'Laks som svømmer under vann.', width: 594, height: 396 }),
       h('figcaption', null, 'Laks under vann. Foto: Per Eide'),
     ),
     h(

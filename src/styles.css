@@ -50,6 +50,9 @@ p {
 }
 
 .app {
+  /* Sideinnrykk og toppluft. Skjermene regner ut --pad, slik at heltefelt og filtre kan gå helt ut til kanten. */
+  --gutter: var(--md-spacing-16);
+  --pad-top: var(--md-spacing-24);
   min-height: 100vh;
   max-width: 34rem;
   margin: 0 auto;
@@ -68,7 +71,7 @@ p {
   background: var(--md-color-surface-secondary-tinted, #fff4e0);
   color: var(--md-color-text-primary);
   font-size: 0.8125rem;
-  padding: var(--md-spacing-8) var(--md-spacing-16);
+  padding: var(--md-spacing-8) var(--gutter);
   border-bottom: 1px solid var(--md-color-border-secondary);
 }
 
@@ -82,7 +85,7 @@ p {
   align-items: center;
   justify-content: space-between;
   gap: var(--md-spacing-12);
-  padding: var(--md-spacing-12) var(--md-spacing-16);
+  padding: var(--md-spacing-12) var(--gutter);
 }
 
 .app-header__brand {
@@ -189,10 +192,11 @@ p {
 /* Skjermer og seksjoner */
 
 .screen {
+  --pad: var(--gutter);
   display: flex;
   flex-direction: column;
   gap: var(--md-spacing-24);
-  padding: var(--md-spacing-24) var(--md-spacing-16) var(--md-spacing-40);
+  padding: var(--pad-top) var(--pad) var(--md-spacing-40);
 }
 
 .screen-heading {
@@ -261,8 +265,8 @@ p {
 
 .hero,
 .diary-hero {
-  margin: calc(-1 * var(--md-spacing-24)) calc(-1 * var(--md-spacing-16)) 0;
-  padding: var(--md-spacing-32) var(--md-spacing-16) var(--md-spacing-24);
+  margin: calc(-1 * var(--pad-top)) calc(-1 * var(--pad)) 0;
+  padding: var(--md-spacing-32) var(--pad) var(--md-spacing-24);
   display: flex;
   flex-direction: column;
   gap: var(--md-spacing-16);
@@ -383,10 +387,17 @@ p {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--md-spacing-8);
-  margin: 0 calc(-1 * var(--md-spacing-16));
-  padding: var(--md-spacing-8) var(--md-spacing-16);
+  margin: 0 calc(-1 * var(--pad));
+  padding: var(--md-spacing-8) var(--pad);
   background: var(--md-color-surface-white);
   border-bottom: 1px solid var(--md-color-border-secondary);
+}
+
+/* Ved lav vindushøyde, for eksempel 200–400 % zoom eller liggende mobil, ville den festede raden dekket store deler av skjermen og fokuserte elementer. */
+@media (max-height: 32rem) {
+  .filters {
+    position: static;
+  }
 }
 
 .filters .md-select {
@@ -818,7 +829,7 @@ p {
   align-items: center;
   justify-content: space-between;
   gap: var(--md-spacing-16);
-  padding: var(--md-spacing-24) var(--md-spacing-16);
+  padding: var(--md-spacing-24) var(--gutter);
   border-top: 1px solid var(--md-color-border-secondary);
   background: var(--md-color-surface-white);
 }
@@ -1117,7 +1128,7 @@ p {
   color: var(--md-color-text-primary);
 }
 
-@media (min-width: 34rem) {
+@media (min-width: 34rem) and (max-width: 47.99rem) {
   body {
     padding: var(--md-spacing-24) 0;
   }
@@ -1381,4 +1392,173 @@ body .md-button--secondary:active:not(:disabled):not([disabled]) {
 .md-radiogroup__options:not(.md-radiogroup__options--vertical) {
   flex-wrap: wrap;
   row-gap: var(--md-spacing-12);
+}
+
+/* Nettbrett og desktop
+   Fra 48rem fyller appen hele bredden. Topp- og bunnfelt, heltefelt og filtre går helt ut til kanten,
+   mens innholdet sentreres i en container: 75rem for oversikter og forside, 40rem for skjemaer.
+   --pad regnes ut fra appens bredde (100cqi), slik at heltefeltene fortsatt kan gå helt ut til kanten med negative marger.
+   Rekkefølgen er den samme som på mobil; bare forsiden plasserer bildet i en egen kolonne. */
+@media (min-width: 48rem) {
+  .app {
+    --gutter: var(--md-spacing-32);
+    --pad-top: var(--md-spacing-40);
+    --content-max: 75rem;
+    max-width: none;
+    container-type: inline-size;
+  }
+
+  .screen {
+    --pad: max(var(--gutter), (100cqi - var(--content-max)) / 2);
+    padding-bottom: var(--md-spacing-64);
+  }
+
+  /* Skjemaer og korte sider beholder god lesebredde. */
+  .screen--report,
+  .screen--receipt,
+  .screen--signin {
+    --content-max: 40rem;
+  }
+}
+
+/* Nettbrett: forsiden er fortsatt én kolonne, med lesebredde. */
+@media (min-width: 48rem) and (max-width: 63.99rem) {
+  .screen--home {
+    --content-max: 40rem;
+  }
+}
+
+/* Reserve for nettlesere uten containerenheter (for eksempel Firefox før versjon 110): bruk vindusbredden i stedet for appbredden. */
+@supports not (width: 1cqi) {
+  @media (min-width: 48rem) {
+    body {
+      overflow-x: hidden;
+    }
+
+    .screen {
+      --pad: max(var(--gutter), (100vw - var(--content-max)) / 2);
+    }
+
+    .app-footer {
+      padding-inline: max(var(--gutter), (100vw - var(--content-max)) / 2);
+    }
+  }
+}
+
+@media (min-width: 48rem) {
+
+  .app-footer {
+    padding-inline: max(var(--gutter), (100cqi - var(--content-max)) / 2);
+  }
+
+  /* Fangsttall: høyere kartfelt med tittel til venstre og infoboks til høyre. */
+  .hero--map {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(16rem, 20rem);
+    grid-template-rows: 1fr auto;
+    gap: var(--md-spacing-24) var(--md-spacing-32);
+    min-height: 22rem;
+    padding-top: var(--md-spacing-48);
+  }
+
+  .hero--map .hero__title {
+    grid-area: 1 / 1;
+    align-self: start;
+  }
+
+  .hero--map .hero__info {
+    grid-area: 1 / 2;
+    align-self: start;
+  }
+
+  .hero--map .hero__map-notes {
+    grid-area: 2 / 1 / 3 / -1;
+  }
+
+  .diary-hero {
+    padding-top: var(--md-spacing-48);
+  }
+
+  .figure-tiles {
+    grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  }
+
+  .filters {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .chart-card {
+    padding: var(--md-spacing-24);
+  }
+
+  .column-chart__area {
+    height: 15rem;
+  }
+}
+
+@media (min-width: 64rem) {
+  .hero--map {
+    min-height: 26rem;
+  }
+
+  .column-chart__area {
+    height: 18rem;
+  }
+
+  /* Fangstdagbok: rapportkortene i to kolonner. */
+  .screen--diary .report-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+
+  /* Forside: tekst og valgkort til venstre, bilde til høyre, spørsmål sentrert under. */
+  .screen--home {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas:
+      'intro figure'
+      'choices figure'
+      'counts figure'
+      'faq faq';
+    column-gap: var(--md-spacing-64);
+    row-gap: var(--md-spacing-40);
+    align-content: start;
+  }
+
+  .home-intro {
+    grid-area: intro;
+  }
+
+  .app .home-intro h1 {
+    font-size: 3.5rem;
+    line-height: 1.1;
+  }
+
+  .home-figure {
+    grid-area: figure;
+    align-self: center;
+    margin: 0;
+  }
+
+  .report-choices {
+    grid-area: choices;
+    max-width: 28rem;
+  }
+
+  .home-section {
+    grid-area: counts;
+  }
+
+  .home-faq {
+    grid-area: faq;
+    justify-self: center;
+    width: min(100%, 48rem);
+    margin-top: var(--md-spacing-24);
+  }
+
+  .app .home-faq h2 {
+    text-align: center;
+    font-size: 1.75rem;
+  }
 }
