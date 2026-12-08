@@ -1,5 +1,6 @@
 'use strict';
 
+const { useLayoutEffect, useRef } = require('react');
 const { h } = require('../h');
 const {
   MdButton,
@@ -47,9 +48,24 @@ function AppHeader({ signedIn, onNavigate, onHome, onReport, onSignIn, onSignOut
     ? { id: 'konto', heading: 'Testfisker (syntetisk profil)', items: [{ id: 'logg-ut', label: 'Logg ut', onClick: onSignOut }] }
     : { id: 'konto', items: [{ id: 'logg-inn', label: 'Logg inn', icon: h(MdIconPerson), onClick: onSignIn }] };
   if (!signedIn) items.push({ id: 'dagbok', label: 'Min fangstdagbok', icon: h(MdIconDescription), onClick: onSignIn });
+  const headerRef = useRef(null);
+  // Topplinjen er fast øverst, og høyden varierer med bredden (tittelen kan gå over to linjer). Filterlinjen festes rett under.
+  useLayoutEffect(() => {
+    const el = headerRef.current;
+    if (!el || typeof ResizeObserver === 'undefined') return undefined;
+    const root = document.documentElement;
+    const update = () => root.style.setProperty('--app-header-height', `${el.offsetHeight}px`);
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(el);
+    return () => {
+      observer.disconnect();
+      root.style.removeProperty('--app-header-height');
+    };
+  }, []);
   return h(
     'header',
-    { className: 'app-header' },
+    { className: 'app-header', ref: headerRef },
     h(
       'div',
       { className: 'app-header__bar' },

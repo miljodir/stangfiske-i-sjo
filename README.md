@@ -4,6 +4,8 @@ Stangfiske i sjø er et prosjekt for å utforske en digital løsning for stangfi
 
 ## Status
 
+Konseptprototype skrevet i JavaScript. Følger ikke føringen om TypeScript og videreutvikles ikke i denne formen. Videre arbeid bygges på oppsettet i fangstrapport-for-elvefiske.
+
 Prosjektet er i konseptfasen. En klikkbar mobil-først-prototype er merget inn i `main` og kan prøves på <https://miljodir.github.io/stangfiske-i-sjo/>. Den er også tilpasset nettbrett og desktop (se [docs/prototype.md](docs/prototype.md#nettbrett-og-desktop)). Den er ikke en produksjonsløsning:
 
 - Den bruker bare syntetiske data.
