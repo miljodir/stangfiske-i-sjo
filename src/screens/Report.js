@@ -63,7 +63,7 @@ function formFromReport(report) {
       outcome: isAlwaysKept(c.species) ? '' : c.kept ? 'avlivet' : 'gjenutsatt',
       grouped: c.count > 1,
       count: c.count > 1 ? String(c.count) : '',
-      farmed: Boolean(c.farmed),
+      farmed: c.species === 'laks' && Boolean(c.farmed),
       photos: c.photos ? [...c.photos] : [],
     })),
   };
@@ -90,7 +90,7 @@ function toCatchRecord(c, id) {
     count: c.grouped ? Number(c.count) : 1,
     weightKg: parseDecimal(c.weight),
     lengthCm: catchLengthCm(c),
-    farmed: c.farmed || undefined,
+    farmed: c.species === 'laks' && c.farmed ? true : undefined,
     photos: activePhotos(c).length > 0 ? activePhotos(c) : undefined,
   };
 }
@@ -229,7 +229,7 @@ function CatchCard({ index, value, errors, showErrors, onChange, onRemove, canRe
         set({
           species: e.target.value,
           grouped: next && next.allowGroupedCount ? value.grouped : false,
-          farmed: next && next.allowGroupedCount ? false : value.farmed,
+          farmed: e.target.value === 'laks' ? value.farmed : false,
           // Et tidligere valg følger ikke med til arter som alltid avlives, og byttes det tilbake, må det velges på nytt.
           outcome: next && next.alwaysKept ? '' : value.outcome,
         });
@@ -286,8 +286,7 @@ function CatchCard({ index, value, errors, showErrors, onChange, onRemove, canRe
       errorText: err('outcome'),
       onChange: (e) => set({ outcome: e.target.value }),
     }),
-    species &&
-      !species.allowGroupedCount &&
+    value.species === 'laks' &&
       h(MdCheckbox, { label: 'Oppdrettsfisk (valgfritt)', checked: value.farmed, onChange: (e) => set({ farmed: e.target.checked }) }),
     h(CatchPhotoField, { id: `catch-${value.key}`, value, onChange: set }),
   );
@@ -342,7 +341,7 @@ function ReportScreen({ signedIn, today, initialReport, cancelLabel, onSubmit, o
 
   const tripForm = h(
     'div',
-    { className: 'form-step' },
+    { className: 'form-step form-step--trip' },
     !signedIn &&
       !editing &&
       h(
@@ -564,4 +563,4 @@ function ReportScreen({ signedIn, today, initialReport, cancelLabel, onSubmit, o
   );
 }
 
-module.exports = { ReportScreen, validateCatch, validateTrip, formFromReport };
+module.exports = { ReportScreen, CatchCard, validateCatch, validateTrip, formFromReport };

@@ -1039,6 +1039,17 @@ p {
   width: 100%;
 }
 
+.form-step--trip .md-input__outer-wrapper {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.form-step--trip input[type='date'] {
+  display: block;
+  min-width: 0;
+  width: calc(100% - 2 * var(--md-size-1));
+}
+
 .inline-notice {
   padding: var(--md-spacing-12) var(--md-spacing-16);
   background: var(--md-color-surface-primary);

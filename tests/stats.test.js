@@ -110,6 +110,30 @@ test('lagret rapport kan åpnes for endring med alle felt utfylt', () => {
   });
 });
 
+test('oppdrettsfeltet vises bare for laks og nullstilles ved artsbytte', () => {
+  const { CatchCard, formFromReport } = require('../src/screens/Report');
+  let value = { key: 1, species: '', grouped: false, farmed: false, photos: [] };
+  const elements = () => {
+    const card = CatchCard({ index: 0, value, errors: {}, onChange: (next) => { value = next; } });
+    return card.props.children.flat(Infinity).filter(Boolean);
+  };
+  const field = (label) => elements().find((element) => element.props.label === label);
+  assert.equal(field('Oppdrettsfisk (valgfritt)'), undefined);
+  field('Art').props.onChange({ target: { value: 'laks' } });
+  assert.equal(field('Oppdrettsfisk (valgfritt)').props.checked, false);
+  field('Oppdrettsfisk (valgfritt)').props.onChange({ target: { checked: true } });
+  for (const species of SPECIES.filter((s) => s.id !== 'laks')) {
+    field('Art').props.onChange({ target: { value: species.id } });
+    assert.equal(value.farmed, false);
+    assert.equal(field('Oppdrettsfisk (valgfritt)'), undefined);
+    field('Art').props.onChange({ target: { value: 'laks' } });
+    assert.equal(field('Oppdrettsfisk (valgfritt)').props.checked, false);
+    field('Oppdrettsfisk (valgfritt)').props.onChange({ target: { checked: true } });
+  }
+  const report = { catches: [{ species: 'sjoaure', farmed: true, count: 1 }] };
+  assert.equal(formFromReport(report).catches[0].farmed, false);
+});
+
 test('fangstlinjen viser art og status til venstre og lengde, vekt til høyre', () => {
   const { catchTerm, catchValue } = require('../src/screens/Diary');
   assert.equal(catchTerm({ species: 'laks', count: 1, kept: true }), 'Laks (avlivet)');
